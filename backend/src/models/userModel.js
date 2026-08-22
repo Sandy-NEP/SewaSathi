@@ -10,8 +10,11 @@ export const UserModel = {
       .eq('id', id)
       .single();
 
-    if (error && error.code !== 'PGRST116') {
-      console.error('Error fetching user by ID:', error);
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw new Error(`Database error fetching user by ID: ${error.message}`);
     }
     return data || null;
   },
@@ -26,8 +29,11 @@ export const UserModel = {
       .ilike('email', cleanEmail)
       .single();
 
-    if (error && error.code !== 'PGRST116') {
-      console.error('Error fetching user by email:', error);
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw new Error(`Database error fetching user: ${error.message}`);
     }
     return data || null;
   },
@@ -42,8 +48,11 @@ export const UserModel = {
       .eq('phone', cleanPhone)
       .single();
 
-    if (error && error.code !== 'PGRST116') {
-      console.error('Error fetching user by phone:', error);
+    if (error) {
+      if (error.code === 'PGRST116') {
+        return null;
+      }
+      throw new Error(`Database error fetching user by phone: ${error.message}`);
     }
     return data || null;
   },
