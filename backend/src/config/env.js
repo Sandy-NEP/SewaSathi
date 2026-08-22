@@ -27,8 +27,8 @@ export const env = {
   PGPASSWORD: process.env.PGPASSWORD || '',
   
   // Supabase Configuration
-  SUPABASE_URL: process.env.SUPABASE_URL || 'https://example-project.supabase.co',
-  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || 'example-anon-key',
+  SUPABASE_URL: process.env.SUPABASE_URL || '',
+  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || '',
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   
   // Storage Buckets

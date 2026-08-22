@@ -39,10 +39,27 @@ apiRouter.get('/health', async (req, res) => {
     dbStatus = `error: ${err.message}`;
   }
 
+  let host = 'NOT SET';
+  if (process.env.SUPABASE_URL) {
+    try {
+      host = new URL(process.env.SUPABASE_URL).hostname;
+    } catch {
+      host = 'INVALID_URL';
+    }
+  }
+
   res.json({
     success: true,
     message: 'SewaSathi API is operational',
     database: dbStatus,
+    env_status: {
+      SUPABASE_URL_configured: Boolean(process.env.SUPABASE_URL),
+      SUPABASE_HOST: host,
+      SUPABASE_ANON_KEY_configured: Boolean(process.env.SUPABASE_ANON_KEY),
+      SUPABASE_SERVICE_ROLE_KEY_configured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      JWT_SECRET_configured: Boolean(process.env.JWT_SECRET),
+      NODE_ENV: process.env.NODE_ENV || 'development',
+    },
     timestamp: new Date().toISOString(),
   });
 });
