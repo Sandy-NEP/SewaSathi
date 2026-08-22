@@ -8,13 +8,14 @@ const { Pool } = pg;
 let pool = null;
 let supabaseClient = null;
 
-// Initialize Supabase Client using the ANON key from .env
+// Initialize Supabase Client using Service Role Key (preferred for backend) or Anon Key
 export const getSupabase = () => {
   if (!supabaseClient) {
-    if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
-      throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY must be defined in environment configuration.');
+    const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY;
+    if (!env.SUPABASE_URL || !key) {
+      throw new Error('SUPABASE_URL and SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY must be defined in environment configuration.');
     }
-    supabaseClient = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    supabaseClient = createClient(env.SUPABASE_URL, key, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,

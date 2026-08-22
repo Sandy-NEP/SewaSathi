@@ -11,6 +11,7 @@ import verificationRoutes from './verificationRoutes.js';
 import uploadRoutes from './uploadRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import adminRoutes from './adminRoutes.js';
+import { getSupabase } from '../config/database.js';
 
 const apiRouter = Router();
 
@@ -28,10 +29,20 @@ apiRouter.use('/notifications', notificationRoutes);
 apiRouter.use('/admin', adminRoutes);
 
 // Health check
-apiRouter.get('/health', (req, res) => {
+apiRouter.get('/health', async (req, res) => {
+  let dbStatus = 'unknown';
+  try {
+    const supabase = getSupabase();
+    const { error } = await supabase.from('users').select('count').limit(1);
+    dbStatus = error ? `error: ${error.message}` : 'connected';
+  } catch (err) {
+    dbStatus = `error: ${err.message}`;
+  }
+
   res.json({
     success: true,
-    message: 'SewaSathi API is operational and healthy',
+    message: 'SewaSathi API is operational',
+    database: dbStatus,
     timestamp: new Date().toISOString(),
   });
 });
