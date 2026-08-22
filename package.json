@@ -1,0 +1,45 @@
+{
+  "name": "handypro-local-service-platform",
+  "version": "1.0.0",
+  "description": "Full-Stack Local Service Marketplace Platform",
+  "type": "module",
+  "main": "api/index.js",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node dev.js",
+    "start": "node backend/src/server.js",
+    "build": "npm run build --prefix frontend",
+    "build:frontend": "npm run build --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "test": "npm test --prefix backend"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.13.3",
+    "sharp": "^0.35.3",
+    "uuid": "^11.1.0"
+  },
+  "keywords": [
+    "handypro",
+    "marketplace",
+    "service-booking"
+  ],
+  "author": "",
+  "license": "ISC"
+}
+

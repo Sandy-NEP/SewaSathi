@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Squircle Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#EFF6FF" />
+    </linearGradient>
+
+    <!-- Roof Main Gradient -->
+    <linearGradient id="roofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="50%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <!-- Roof Highlight Ridge -->
+    <linearGradient id="roofHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="50%" stop-color="#93C5FD" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+
+    <!-- House Wall Gradient -->
+    <linearGradient id="wallGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="60%" stop-color="#F1F5F9" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+
+    <!-- Window Glass Gradient -->
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="40%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <!-- Front Door Gradient -->
+    <linearGradient id="doorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <!-- Wood Handles Gradient -->
+    <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="40%" stop-color="#FBBF24" />
+      <stop offset="80%" stop-color="#D97706" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+
+    <!-- Swirl 3D Ring Main Gradient -->
+    <linearGradient id="swirlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="25%" stop-color="#00D2FF" />
+      <stop offset="50%" stop-color="#0284C7" />
+      <stop offset="80%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#1E3A8A" />
+    </linearGradient>
+
+    <!-- Swirl Inner Rim Glow -->
+    <linearGradient id="swirlRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#A5F3FC" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.3" />
+    </linearGradient>
+
+    <!-- Swirl Ambient Shadow -->
+    <linearGradient id="swirlShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0" />
+      <stop offset="100%" stop-color="#0C4A6E" stop-opacity="0.6" />
+    </linearGradient>
+
+    <!-- Card Soft Drop Shadow -->
+    <filter id="badgeShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.08" />
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.04" />
+    </filter>
+
+    <!-- House Element Soft Shadow -->
+    <filter id="elementShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1E293B" flood-opacity="0.12" />
+    </filter>
+
+    <!-- Swirl Glow Filter -->
+    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Base Squircle App Tile -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#bgGrad)" stroke="#E2E8F0" stroke-width="3" filter="url(#badgeShadow)" />
+  
+  <!-- Subtle Inner Border Highlight -->
+  <rect x="27" y="27" width="458" height="458" rx="105" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.8" />
+
+  <!-- ========================================== -->
+  <!-- LAYER 1: BACK ELEMENTS (BEHIND HOUSE)       -->
+  <!-- ========================================== -->
+
+  <!-- Left Broom Pole (Angled -16 deg) -->
+  <g transform="rotate(-15 195 285)">
+    <!-- Blue Handle Grip Top -->
+    <rect x="190" y="160" width="12" height="30" rx="5" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5" />
+    <circle cx="196" cy="164" r="2.5" fill="#FFFFFF" opacity="0.6" />
+    
+    <!-- Wooden Shaft -->
+    <rect x="193" y="190" width="6" height="155" rx="3" fill="url(#woodGrad)" stroke="#92400E" stroke-width="1.5" />
+    
+    <!-- Shaft Highlight -->
+    <line x1="194.5" y1="190" x2="194.5" y2="345" stroke="#FEF08A" stroke-width="1" opacity="0.6" />
+  </g>
+
+  <!-- Right Duster/Broom Pole (Angled +15 deg) -->
+  <g transform="rotate(15 318 285)">
+    <!-- Blue Handle Grip Top -->
+    <rect x="312" y="152" width="12" height="32" rx="5" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5" />
+    <circle cx="318" cy="156" r="2.5" fill="#FFFFFF" opacity="0.6" />
+    
+    <!-- Wooden Shaft -->
+    <rect x="315" y="184" width="6" height="160" rx="3" fill="url(#woodGrad)" stroke="#92400E" stroke-width="1.5" />
+    <line x1="316.5" y1="184" x2="316.5" y2="344" stroke="#FEF08A" stroke-width="1" opacity="0.6" />
+  </g>
+
+  <!-- Back Swirl Arc (Behind House) -->
+  <path d="M 376 300 C 400 280, 408 240, 390 205 C 375 175, 340 160, 305 162" 
+        fill="none" 
+        stroke="url(#swirlGrad)" 
+        stroke-width="22" 
+        stroke-linecap="round" 
+        opacity="0.35" />
+
+  <!-- ========================================== -->
+  <!-- LAYER 2: HOUSE STRUCTURE                  -->
+  <!-- ========================================== -->
+  <g filter="url(#elementShadow)">
+    <!-- Chimney -->
+    <g>
+      <rect x="206" y="132" width="28" height="52" rx="3" fill="#CBD5E1" stroke="#1E3A8A" stroke-width="3.5" />
+      <rect x="202" y="126" width="36" height="10" rx="3" fill="#94A3B8" stroke="#1E3A8A" stroke-width="3.5" />
+      <line x1="210" y1="144" x2="230" y2="144" stroke="#64748B" stroke-width="2" stroke-linecap="round" />
+    </g>
+
+    <!-- House Main Body (White/Slate Walls) -->
+    <path d="M 196 200 L 316 200 L 316 350 L 196 350 Z" 
+          fill="url(#wallGrad)" 
+          stroke="#1E3A8A" 
+          stroke-width="4.5" 
+          stroke-linejoin="round" />
+
+    <!-- Attic Gable Area -->
+    <path d="M 256 128 L 334 200 L 178 200 Z" 
+          fill="url(#wallGrad)" 
+          stroke="#1E3A8A" 
+          stroke-width="4.5" 
+          stroke-linejoin="round" />
+
+    <!-- Main Gable Roof Overhang -->
+    <path d="M 256 118 L 348 204 L 338 214 L 256 138 L 174 214 L 164 204 Z" 
+          fill="url(#roofGrad)" 
+          stroke="#1E3A8A" 
+          stroke-width="4" 
+          stroke-linejoin="round" />
+
+    <!-- Roof Ridge Highlight -->
+    <path d="M 256 124 L 340 202" stroke="url(#roofHighlight)" stroke-width="3.5" stroke-linecap="round" />
+    <path d="M 256 124 L 172 202" stroke="url(#roofHighlight)" stroke-width="3.5" stroke-linecap="round" />
+    
+    <!-- Roof Peak Decorative Finial/Peak Cap -->
+    <circle cx="256" cy="120" r="4.5" fill="#60A5FA" stroke="#1E3A8A" stroke-width="2.5" />
+
+    <!-- ---------------------------------------- -->
+    <!-- WINDOW 1: Upper Left                      -->
+    <!-- ---------------------------------------- -->
+    <g transform="translate(208, 214)">
+      <!-- Outer Frame -->
+      <rect x="0" y="0" width="34" height="34" rx="4" fill="#1E3A8A" />
+      <rect x="2" y="2" width="30" height="30" rx="3" fill="#0F172A" />
+      
+      <!-- 4 Glass Panes -->
+      <rect x="4" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="4" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+
+      <!-- Glass Specular Diagonal Reflection -->
+      <path d="M 5 13 L 13 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 13 L 28 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 5 28 L 13 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 28 L 28 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      
+      <!-- Window Sill -->
+      <rect x="-2" y="32" width="38" height="4" rx="1.5" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.5" />
+    </g>
+
+    <!-- ---------------------------------------- -->
+    <!-- WINDOW 2: Upper Right                     -->
+    <!-- ---------------------------------------- -->
+    <g transform="translate(270, 214)">
+      <!-- Outer Frame -->
+      <rect x="0" y="0" width="34" height="34" rx="4" fill="#1E3A8A" />
+      <rect x="2" y="2" width="30" height="30" rx="3" fill="#0F172A" />
+      
+      <!-- 4 Glass Panes -->
+      <rect x="4" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="4" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+
+      <!-- Glass Specular Reflection -->
+      <path d="M 5 13 L 13 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 13 L 28 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 5 28 L 13 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 28 L 28 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+
+      <!-- Window Sill -->
+      <rect x="-2" y="32" width="38" height="4" rx="1.5" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.5" />
+    </g>
+
+    <!-- ---------------------------------------- -->
+    <!-- WINDOW 3: Lower Left                      -->
+    <!-- ---------------------------------------- -->
+    <g transform="translate(208, 280)">
+      <!-- Outer Frame -->
+      <rect x="0" y="0" width="34" height="34" rx="4" fill="#1E3A8A" />
+      <rect x="2" y="2" width="30" height="30" rx="3" fill="#0F172A" />
+      
+      <!-- 4 Glass Panes -->
+      <rect x="4" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="4" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="4" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+      <rect x="19" y="19" width="11" height="11" rx="2" fill="url(#glassGrad)" />
+
+      <!-- Glass Specular Reflection -->
+      <path d="M 5 13 L 13 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 13 L 28 5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 5 28 L 13 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+      <path d="M 20 28 L 28 20" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+
+      <!-- Window Sill -->
+      <rect x="-2" y="32" width="38" height="4" rx="1.5" fill="#3B82F6" stroke="#1E3A8A" stroke-width="1.5" />
+    </g>
+
+    <!-- ---------------------------------------- -->
+    <!-- FRONT ENTRANCE PORCH & DOOR               -->
+    <!-- ---------------------------------------- -->
+    <g>
+      <!-- Porch Canopy Awning -->
+      <path d="M 264 256 L 318 256 L 324 266 L 258 266 Z" 
+            fill="url(#roofGrad)" 
+            stroke="#1E3A8A" 
+            stroke-width="3" 
+            stroke-linejoin="round" />
+      <path d="M 260 264 L 322 264" stroke="#60A5FA" stroke-width="2" />
+
+      <!-- Porch Columns -->
+      <rect x="264" y="266" width="6" height="82" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2.5" />
+      <rect x="312" y="266" width="6" height="82" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="2.5" />
+
+      <!-- Door Frame Base -->
+      <rect x="270" y="268" width="42" height="80" rx="3" fill="#1E3A8A" />
+
+      <!-- Double Door Leafs -->
+      <rect x="273" y="271" width="17" height="74" rx="2" fill="url(#doorGrad)" />
+      <rect x="292" y="271" width="17" height="74" rx="2" fill="url(#doorGrad)" />
+
+      <!-- Door Inset Panels Left -->
+      <rect x="275" y="275" width="13" height="30" rx="2" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5" />
+      <rect x="275" y="310" width="13" height="30" rx="2" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5" />
+
+      <!-- Door Inset Panels Right -->
+      <rect x="294" y="275" width="13" height="30" rx="2" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5" />
+      <rect x="294" y="310" width="13" height="30" rx="2" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5" />
+
+      <!-- Vertical Door Center Line -->
+      <line x1="291" y1="271" x2="291" y2="345" stroke="#1E3A8A" stroke-width="2" />
+
+      <!-- Door Handles (Polished Dual Brass/Silver Studs) -->
+      <rect x="287" y="306" width="2" height="8" rx="1" fill="#FEF08A" stroke="#B45309" stroke-width="1" />
+      <rect x="293" y="306" width="2" height="8" rx="1" fill="#FEF08A" stroke="#B45309" stroke-width="1" />
+
+      <!-- Entrance Platform Steps -->
+      <rect x="260" y="348" width="62" height="6" rx="2" fill="#E2E8F0" stroke="#1E3A8A" stroke-width="2.5" />
+      <rect x="254" y="354" width="74" height="6" rx="2" fill="#CBD5E1" stroke="#1E3A8A" stroke-width="2.5" />
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- LAYER 3: TOOL HEADS (FOREGROUND ANCHORS)   -->
+  <!-- ========================================== -->
+
+  <!-- Left Floor Squeegee / Broom Head -->
+  <g transform="rotate(-15 195 285)">
+    <!-- Bracket Connector -->
+    <path d="M 188 344 L 204 344 L 208 354 L 184 354 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2" />
+    
+    <!-- Bristle Base Block -->
+    <rect x="170" y="354" width="52" height="14" rx="3" fill="#E2E8F0" stroke="#1E3A8A" stroke-width="2.5" />
+    
+    <!-- Bristles Layer -->
+    <path d="M 172 368 L 220 368 L 222 378 L 170 378 Z" fill="#94A3B8" stroke="#1E3A8A" stroke-width="2" />
+    <!-- Fine Bristle Ridges -->
+    <line x1="178" y1="368" x2="177" y2="377" stroke="#64748B" stroke-width="1.5" />
+    <line x1="186" y1="368" x2="185" y2="377" stroke="#64748B" stroke-width="1.5" />
+    <line x1="196" y1="368" x2="196" y2="377" stroke="#64748B" stroke-width="1.5" />
+    <line x1="206" y1="368" x2="207" y2="377" stroke="#64748B" stroke-width="1.5" />
+    <line x1="214" y1="368" x2="215" y2="377" stroke="#64748B" stroke-width="1.5" />
+  </g>
+
+  <!-- Right Handheld Duster Head -->
+  <g transform="rotate(15 318 285)">
+    <!-- Duster Collar -->
+    <rect x="312" y="338" width="12" height="8" rx="2" fill="#2563EB" stroke="#1E3A8A" stroke-width="2" />
+    
+    <!-- Duster Flared Bristle Fingers -->
+    <path d="M 304 346 C 300 360, 298 376, 298 386 
+             C 310 384, 326 384, 338 386 
+             C 338 376, 336 360, 332 346 Z" 
+          fill="#334155" 
+          stroke="#1E3A8A" 
+          stroke-width="2.5" />
+    
+    <!-- Bristle Segments -->
+    <path d="M 308 348 C 305 362, 304 374, 304 384" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+    <path d="M 314 348 C 314 362, 314 374, 314 384" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+    <path d="M 320 348 C 320 362, 320 374, 320 384" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+    <path d="M 326 348 C 327 362, 328 374, 328 384" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  </g>
+
+  <!-- ========================================== -->
+  <!-- LAYER 4: 3D DYNAMIC CLEAN FRESH SWIRL RING -->
+  <!-- ========================================== -->
+  
+  <!-- Swirl Ambient Drop Shadow under the front sweep -->
+  <path d="M 128 360 C 130 405, 200 435, 275 430 C 350 425, 410 385, 420 340 C 418 358, 350 442, 260 442 C 180 442, 126 395, 128 360 Z"
+        fill="url(#swirlShadow)" />
+
+  <!-- Main 3D Torus Front Swirl Ribbon -->
+  <!-- Sweeps smoothly from behind-left, curves wide around front bottom, wraps around right -->
+  <path d="M 126 352 
+           C 120 408, 195 440, 280 432 
+           C 365 424, 422 376, 424 330 
+           C 426 300, 410 286, 396 286 
+           C 385 286, 380 298, 384 316 
+           C 388 348, 344 394, 274 402 
+           C 204 410, 154 382, 152 342 
+           C 150 318, 168 296, 185 284 
+           C 172 284, 130 310, 126 352 Z"
+        fill="url(#swirlGrad)" 
+        stroke="#0284C7" 
+        stroke-width="2.5" 
+        stroke-linejoin="round" />
+
+  <!-- Inner Swirl Body Secondary Tube (Adds Rich Multi-layered 3D Depth) -->
+  <path d="M 134 354 
+           C 130 398, 198 428, 276 422 
+           C 354 416, 408 372, 412 334 
+           C 404 362, 350 404, 276 410 
+           C 202 416, 150 392, 142 358 Z" 
+        fill="#00D2FF" 
+        opacity="0.85" />
+
+  <!-- Glossy Glass Reflection Highlight Curve on Top of Ribbon -->
+  <path d="M 148 358 
+           C 146 388, 202 416, 276 412 
+           C 350 408, 398 368, 404 336" 
+        fill="none" 
+        stroke="url(#swirlRim)" 
+        stroke-width="6.5" 
+        stroke-linecap="round" />
+
+  <!-- Secondary Pin-point Specular Highlight Streak -->
+  <path d="M 170 376 
+           C 205 398, 252 405, 305 400" 
+        fill="none" 
+        stroke="#FFFFFF" 
+        stroke-width="2.5" 
+        stroke-linecap="round" 
+        opacity="0.9" />
+
+  <!-- ========================================== -->
+  <!-- LAYER 5: PRISTINE CLEAN SPARKLES & STARS   -->
+  <!-- ========================================== -->
+  
+  <!-- Big Sparkle Top Right -->
+  <g transform="translate(382, 192) scale(1.1)">
+    <!-- 4-point Diamond Star -->
+    <path d="M 0 -16 Q 0 0 16 0 Q 0 0 0 16 Q 0 0 -16 0 Q 0 0 0 -16 Z" 
+          fill="#38BDF8" />
+    <path d="M 0 -11 Q 0 0 11 0 Q 0 0 0 11 Q 0 0 -11 0 Q 0 0 0 -11 Z" 
+          fill="#FFFFFF" />
+    <circle cx="0" cy="0" r="2.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Sparkle Left Swirl -->
+  <g transform="translate(132, 290) scale(0.85)">
+    <path d="M 0 -14 Q 0 0 14 0 Q 0 0 0 14 Q 0 0 -14 0 Q 0 0 0 -14 Z" 
+          fill="#00D2FF" />
+    <path d="M 0 -9 Q 0 0 9 0 Q 0 0 0 9 Q 0 0 -9 0 Q 0 0 0 -9 Z" 
+          fill="#FFFFFF" />
+    <circle cx="0" cy="0" r="2" fill="#FFFFFF" />
+  </g>
+
+  <!-- Sparkle Front Swirl -->
+  <g transform="translate(398, 360) scale(0.75)">
+    <path d="M 0 -12 Q 0 0 12 0 Q 0 0 0 12 Q 0 0 -12 0 Q 0 0 0 -12 Z" 
+          fill="#38BDF8" />
+    <path d="M 0 -8 Q 0 0 8 0 Q 0 0 0 8 Q 0 0 -8 0 Q 0 0 0 -8 Z" 
+          fill="#FFFFFF" />
+    <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+  </g>
+
+  <!-- Mini Sparkle House Apex -->
+  <g transform="translate(295, 120) scale(0.55)">
+    <path d="M 0 -12 Q 0 0 12 0 Q 0 0 0 12 Q 0 0 -12 0 Q 0 0 0 -12 Z" 
+          fill="#60A5FA" />
+    <circle cx="0" cy="0" r="2" fill="#FFFFFF" />
+  </g>
+</svg>
