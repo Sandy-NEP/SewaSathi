@@ -1,6 +1,7 @@
 import { BookingModel } from '../models/bookingModel.js';
 import { httpError } from '../utils/response.js';
 import { BookingAttachmentModel } from '../models/bookingAttachmentModel.js';
+import { AvailabilityModel } from '../models/availabilityModel.js';
 import { ProviderModel } from '../models/providerModel.js';
 import { ProviderServiceModel } from '../models/providerServiceModel.js';
 import { UserModel } from '../models/userModel.js';
@@ -40,7 +41,28 @@ export const BookingService = {
       throw httpError('You cannot hire yourself or create a service booking for your own provider profile.', 400);
     }
 
-    // 3. Prevent duplicate active booking with the same provider
+    // 3. Require a future date/time that fits the provider's configured schedule.
+    const startTime = scheduled_start?.length === 5 ? `${scheduled_start}:00` : scheduled_start;
+    const scheduledAt = new Date(`${scheduled_date}T${startTime || '00:00:00'}`);
+    if (!scheduled_date || !scheduled_start || Number.isNaN(scheduledAt.getTime()) || scheduledAt < new Date()) {
+      throw httpError('Please select a future service date and time.', 400);
+    }
+
+    const availability = await AvailabilityModel.findByProviderId(provider_id);
+    if (availability.length > 0) {
+      const daySchedule = availability.find((slot) => slot.day_of_week === scheduledAt.getDay());
+      if (!daySchedule?.is_available) {
+        throw httpError('This provider is not available on the selected day.', 400);
+      }
+      if (startTime < daySchedule.start_time || startTime >= daySchedule.end_time) {
+        throw httpError(
+          `This provider accepts bookings between ${daySchedule.start_time.slice(0, 5)} and ${daySchedule.end_time.slice(0, 5)}.`,
+          400
+        );
+      }
+    }
+
+    // 4. Prevent duplicate active booking with the same provider
     const activeBooking = await BookingModel.findActiveByCustomerAndProvider(customerId, provider_id);
     if (activeBooking) {
       throw httpError(
@@ -49,7 +71,7 @@ export const BookingService = {
       );
     }
 
-    // 4. Check service pricing if selected
+    // 5. Check service pricing if selected
     let estimated_price = null;
     if (provider_service_id) {
       const service = await ProviderServiceModel.findById(provider_service_id);
@@ -58,7 +80,7 @@ export const BookingService = {
       }
     }
 
-    // 5. Create booking
+    // 6. Create booking
     const booking = await BookingModel.create({
       customer_id: customerId,
       provider_id,
@@ -76,7 +98,7 @@ export const BookingService = {
       customer_note,
     });
 
-    // 6. Update user's profile location to keep it flexible when moving/migrating
+    // 7. Update user's profile location to keep it flexible when moving/migrating
     if (update_profile_address && (service_address || city || district || building_number)) {
       try {
         const profileUpdate = {};

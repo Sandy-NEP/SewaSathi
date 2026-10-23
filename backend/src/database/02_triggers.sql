@@ -1,149 +1,145 @@
--- Triggers and Functions for Database Integrity and Automation
+-- Triggers and functions for database integrity and automation.
+-- Keep in sync with the trigger section of full_setup.sql.
 
--- 1. Function to auto-update updated_at timestamp
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = NOW();
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+-- 1. Auto-update updated_at
+create or replace function public.update_updated_at_column()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
 
--- Apply updated_at trigger to relevant tables
-DROP TRIGGER IF EXISTS trg_users_updated_at ON users;
-CREATE TRIGGER trg_users_updated_at
-BEFORE UPDATE ON users
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_users_updated_at on public.users;
+create trigger trg_users_updated_at
+    before update on public.users
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_provider_profiles_updated_at ON provider_profiles;
-CREATE TRIGGER trg_provider_profiles_updated_at
-BEFORE UPDATE ON provider_profiles
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_provider_profiles_updated_at on public.provider_profiles;
+create trigger trg_provider_profiles_updated_at
+    before update on public.provider_profiles
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_provider_services_updated_at ON provider_services;
-CREATE TRIGGER trg_provider_services_updated_at
-BEFORE UPDATE ON provider_services
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_provider_services_updated_at on public.provider_services;
+create trigger trg_provider_services_updated_at
+    before update on public.provider_services
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_bookings_updated_at ON bookings;
-CREATE TRIGGER trg_bookings_updated_at
-BEFORE UPDATE ON bookings
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_bookings_updated_at on public.bookings;
+create trigger trg_bookings_updated_at
+    before update on public.bookings
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_reviews_updated_at ON reviews;
-CREATE TRIGGER trg_reviews_updated_at
-BEFORE UPDATE ON reviews
-FOR EACH ROW
-EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_reviews_updated_at on public.reviews;
+create trigger trg_reviews_updated_at
+    before update on public.reviews
+    for each row execute function public.update_updated_at_column();
 
--- 2. Function to auto-update provider average_rating and total_reviews
-CREATE OR REPLACE FUNCTION recalculate_provider_rating()
-RETURNS TRIGGER AS $$
-DECLARE
-    target_provider_id UUID;
-    new_avg NUMERIC(3, 2);
-    new_count INTEGER;
-BEGIN
-    IF (TG_OP = 'DELETE') THEN
-        target_provider_id := OLD.provider_id;
-    ELSE
-        target_provider_id := NEW.provider_id;
-    END IF;
+-- 2. Recalculate provider average_rating and total_reviews
+create or replace function public.recalculate_provider_rating()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    target_provider_id uuid;
+    new_avg numeric(3, 2);
+    new_count integer;
+begin
+    if tg_op = 'DELETE' then
+        target_provider_id := old.provider_id;
+    else
+        target_provider_id := new.provider_id;
+    end if;
 
-    SELECT 
-        COALESCE(ROUND(AVG(rating)::numeric, 2), 0.00),
-        COUNT(id)
-    INTO 
-        new_avg, 
-        new_count
-    FROM reviews
-    WHERE provider_id = target_provider_id;
+    select coalesce(round(avg(rating)::numeric, 2), 0.00), count(*)
+    into new_avg, new_count
+    from public.reviews
+    where provider_id = target_provider_id;
 
-    UPDATE provider_profiles
-    SET 
-        average_rating = new_avg,
+    update public.provider_profiles
+    set average_rating = new_avg,
         total_reviews = new_count,
-        updated_at = NOW()
-    WHERE id = target_provider_id;
+        updated_at = now()
+    where id = target_provider_id;
 
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
+    return null;
+end;
+$$;
 
-DROP TRIGGER IF EXISTS trg_recalculate_provider_rating ON reviews;
-CREATE TRIGGER trg_recalculate_provider_rating
-AFTER INSERT OR UPDATE OR DELETE ON reviews
-FOR EACH ROW
-EXECUTE FUNCTION recalculate_provider_rating();
+drop trigger if exists trg_recalculate_provider_rating on public.reviews;
+create trigger trg_recalculate_provider_rating
+    after insert or update or delete on public.reviews
+    for each row execute function public.recalculate_provider_rating();
 
--- 3. Function to auto-update completed_jobs count on provider profile
-CREATE OR REPLACE FUNCTION update_provider_completed_jobs()
-RETURNS TRIGGER AS $$
-DECLARE
-    target_provider_id UUID;
-    new_completed_count INTEGER;
-BEGIN
-    IF (NEW.status = 'completed' AND (OLD.status IS DISTINCT FROM 'completed')) THEN
-        target_provider_id := NEW.provider_id;
-        
-        -- Set completed_at timestamp if not set
-        IF NEW.completed_at IS NULL THEN
-            NEW.completed_at := NOW();
-        END IF;
+-- 3. Stamp completed_at and refresh completed_jobs
+create or replace function public.update_provider_completed_jobs()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    new_completed_count integer;
+begin
+    if new.status = 'completed' and old.status is distinct from 'completed' then
+        if new.completed_at is null then
+            new.completed_at := now();
+        end if;
 
-        SELECT COUNT(id)
-        INTO new_completed_count
-        FROM bookings
-        WHERE provider_id = target_provider_id AND status = 'completed';
+        select count(*)
+        into new_completed_count
+        from public.bookings
+        where provider_id = new.provider_id and status = 'completed';
 
-        UPDATE provider_profiles
-        SET 
-            completed_jobs = new_completed_count,
-            updated_at = NOW()
-        WHERE id = target_provider_id;
-    END IF;
+        update public.provider_profiles
+        set completed_jobs = new_completed_count,
+            updated_at = now()
+        where id = new.provider_id;
+    end if;
 
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+    return new;
+end;
+$$;
 
-DROP TRIGGER IF EXISTS trg_update_provider_completed_jobs ON bookings;
-CREATE TRIGGER trg_update_provider_completed_jobs
-BEFORE UPDATE ON bookings
-FOR EACH ROW
-EXECUTE FUNCTION update_provider_completed_jobs();
+drop trigger if exists trg_update_provider_completed_jobs on public.bookings;
+create trigger trg_update_provider_completed_jobs
+    before update on public.bookings
+    for each row execute function public.update_provider_completed_jobs();
 
--- 4. Function to auto-sync user role when provider profile is approved or removed
-CREATE OR REPLACE FUNCTION sync_provider_user_role()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF (TG_OP = 'DELETE') THEN
-        UPDATE users
-        SET role = 'user', updated_at = NOW()
-        WHERE id = OLD.user_id AND role = 'provider';
-        RETURN OLD;
-    ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-        IF (NEW.verification_status = 'approved') THEN
-            UPDATE users
-            SET role = 'provider', updated_at = NOW()
-            WHERE id = NEW.user_id AND role != 'admin';
-        ELSIF (NEW.verification_status IN ('rejected') AND (TG_OP = 'UPDATE' AND OLD.verification_status IS DISTINCT FROM NEW.verification_status)) THEN
-            UPDATE users
-            SET role = 'user', updated_at = NOW()
-            WHERE id = NEW.user_id AND role = 'provider';
-        END IF;
-        RETURN NEW;
-    END IF;
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
+-- 4. Keep users.role in sync with provider verification
+create or replace function public.sync_provider_user_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+    if tg_op = 'DELETE' then
+        update public.users
+        set role = 'user', updated_at = now()
+        where id = old.user_id and role = 'provider';
+        return old;
+    end if;
 
-DROP TRIGGER IF EXISTS trg_sync_provider_user_role ON provider_profiles;
-CREATE TRIGGER trg_sync_provider_user_role
-AFTER INSERT OR UPDATE OR DELETE ON provider_profiles
-FOR EACH ROW
-EXECUTE FUNCTION sync_provider_user_role();
+    if new.verification_status = 'approved' then
+        update public.users
+        set role = 'provider', updated_at = now()
+        where id = new.user_id and role <> 'admin';
+    elsif tg_op = 'UPDATE'
+          and new.verification_status = 'rejected'
+          and old.verification_status is distinct from new.verification_status then
+        update public.users
+        set role = 'user', updated_at = now()
+        where id = new.user_id and role = 'provider';
+    end if;
+
+    return new;
+end;
+$$;
+
+drop trigger if exists trg_sync_provider_user_role on public.provider_profiles;
+create trigger trg_sync_provider_user_role
+    after insert or update or delete on public.provider_profiles
+    for each row execute function public.sync_provider_user_role();

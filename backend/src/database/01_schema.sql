@@ -173,21 +173,26 @@ CREATE TABLE notifications (
 );
 
 -- INDEXES FOR HIGH-PERFORMANCE SEARCH & FILTERING
-CREATE INDEX idx_users_email ON users(email);
+-- users(email) already has a unique index from the constraint.
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_provider_profiles_verification_status ON provider_profiles(verification_status);
 CREATE INDEX idx_provider_services_category_id ON provider_services(category_id);
 CREATE INDEX idx_provider_services_provider_id ON provider_services(provider_id);
+CREATE INDEX idx_service_areas_provider_id ON service_areas(provider_id);
 CREATE INDEX idx_service_areas_city ON service_areas(city);
 CREATE INDEX idx_bookings_customer_id ON bookings(customer_id);
 CREATE INDEX idx_bookings_provider_id ON bookings(provider_id);
 CREATE INDEX idx_bookings_status ON bookings(status);
+CREATE INDEX idx_booking_attachments_booking_id ON booking_attachments(booking_id);
+CREATE INDEX idx_provider_documents_provider_id ON provider_documents(provider_id);
 CREATE INDEX idx_reviews_provider_id ON reviews(provider_id);
+CREATE INDEX idx_reviews_customer_id ON reviews(customer_id);
 CREATE INDEX idx_notifications_user_unread ON notifications(user_id, is_read);
 
 -- ==============================================================================
 -- ROW LEVEL SECURITY (RLS) FOR SUPABASE
--- Enables RLS on all 11 tables and sets policies for `anon` & `authenticated` access
+-- RLS is enabled here (deny by default); policies, grants and helper functions
+-- are defined in 04_rls.sql.
 -- ==============================================================================
 
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
@@ -201,41 +206,3 @@ ALTER TABLE booking_attachments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE provider_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
-
--- Allow anon and authenticated full access policies
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'users' AND policyname = 'Allow anon full access on users') THEN
-        CREATE POLICY "Allow anon full access on users" ON users FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'provider_profiles' AND policyname = 'Allow anon full access on provider_profiles') THEN
-        CREATE POLICY "Allow anon full access on provider_profiles" ON provider_profiles FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'service_categories' AND policyname = 'Allow anon full access on service_categories') THEN
-        CREATE POLICY "Allow anon full access on service_categories" ON service_categories FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'provider_services' AND policyname = 'Allow anon full access on provider_services') THEN
-        CREATE POLICY "Allow anon full access on provider_services" ON provider_services FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'service_areas' AND policyname = 'Allow anon full access on service_areas') THEN
-        CREATE POLICY "Allow anon full access on service_areas" ON service_areas FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'provider_availability' AND policyname = 'Allow anon full access on provider_availability') THEN
-        CREATE POLICY "Allow anon full access on provider_availability" ON provider_availability FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'bookings' AND policyname = 'Allow anon full access on bookings') THEN
-        CREATE POLICY "Allow anon full access on bookings" ON bookings FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'booking_attachments' AND policyname = 'Allow anon full access on booking_attachments') THEN
-        CREATE POLICY "Allow anon full access on booking_attachments" ON booking_attachments FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'provider_documents' AND policyname = 'Allow anon full access on provider_documents') THEN
-        CREATE POLICY "Allow anon full access on provider_documents" ON provider_documents FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'reviews' AND policyname = 'Allow anon full access on reviews') THEN
-        CREATE POLICY "Allow anon full access on reviews" ON reviews FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'notifications' AND policyname = 'Allow anon full access on notifications') THEN
-        CREATE POLICY "Allow anon full access on notifications" ON notifications FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-    END IF;
-END $$;

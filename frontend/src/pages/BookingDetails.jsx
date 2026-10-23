@@ -382,7 +382,7 @@ export const BookingDetails = () => {
                 </div>
                 {review_comment && (
                   <p className="text-xs text-amber-900/80 italic leading-relaxed">
-                    "{review_comment}"
+                    {review_comment}
                   </p>
                 )}
               </div>

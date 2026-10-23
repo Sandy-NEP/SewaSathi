@@ -56,7 +56,7 @@ export const AdminReviews = () => {
 
                   {r.comment && (
                     <p className="text-xs text-slate-700 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 leading-relaxed">
-                      "{r.comment}"
+                      {r.comment}
                     </p>
                   )}
                 </div>

@@ -56,7 +56,8 @@ export const VerificationStatus = () => {
   const {
     status,
     admin_feedback,
-    submitted_at,
+    created_at,
+    submitted_at = created_at,
     verified_at,
     category_name,
     documents = [],
@@ -193,9 +194,11 @@ export const VerificationStatus = () => {
                       <FileText className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-900">{doc.document_name}</h4>
-                      <p className="text-[10px] text-slate-400 capitalize">
-                        {doc.document_type?.replace('_', ' ')} • {formatDate(doc.created_at)}
+                      <h4 className="text-xs font-bold text-slate-900 capitalize">
+                        {doc.document_name || doc.document_type?.replace(/_/g, ' ')}
+                      </h4>
+                      <p className="text-[10px] text-slate-400">
+                        {formatDate(doc.created_at)}
                       </p>
                     </div>
                   </div>

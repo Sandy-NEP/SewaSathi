@@ -135,7 +135,9 @@ export const Home = () => {
                     {cat.name}
                   </h3>
                   <span className="text-[11px] text-slate-400 mt-1">
-                    {cat.provider_count || 'Verified'} Experts
+                    {cat.provider_count
+                      ? `${cat.provider_count} Expert${cat.provider_count === 1 ? '' : 's'}`
+                      : 'Verified Experts'}
                   </span>
                 </Link>
               );

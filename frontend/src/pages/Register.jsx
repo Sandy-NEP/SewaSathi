@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useRegisterMutation } from '../redux/api/authApi.js';
 import { Button } from '../components/common/Button.jsx';
 import { LogoIcon } from '../components/common/Logo.jsx';
@@ -7,6 +7,8 @@ import { Mail, Lock, User, Phone, AlertCircle, ArrowRight } from 'lucide-react';
 
 export const Register = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const wantsProvider = new URLSearchParams(location.search).get('role') === 'provider';
   const [register, { isLoading }] = useRegisterMutation();
 
   const [formData, setFormData] = useState({
@@ -36,7 +38,7 @@ export const Register = () => {
 
     try {
       await register(formData).unwrap();
-      navigate('/');
+      navigate(wantsProvider ? '/become-provider' : '/');
     } catch (err) {
       setErrorMsg(err?.data?.message || 'Registration failed. Please check your information.');
     }

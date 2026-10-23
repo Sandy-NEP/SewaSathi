@@ -56,10 +56,11 @@ export const AdminService = {
     return deleted;
   },
 
-  manageCategory: async (categoryData) => {
-    if (categoryData.id) {
-      return ServiceCategoryModel.update(categoryData.id, categoryData);
+  manageCategory: async ({ icon, ...categoryData }) => {
+    const payload = icon ? { ...categoryData, icon_name: icon } : categoryData;
+    if (payload.id) {
+      return ServiceCategoryModel.update(payload.id, payload);
     }
-    return ServiceCategoryModel.create(categoryData);
+    return ServiceCategoryModel.create(payload);
   },
 };

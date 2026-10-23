@@ -28,7 +28,7 @@ export const AdminDashboard = () => {
     { icon: Users, value: totalUsers, label: 'Registered Accounts', color: 'bg-indigo-50 text-indigo-600' },
     { icon: Briefcase, value: totalProviders, label: 'Approved Providers', color: 'bg-emerald-50 text-emerald-600' },
     { icon: ShieldCheck, value: pendingProviders, label: 'Pending Approvals', color: 'bg-amber-50 text-amber-600' },
-    { icon: Calendar, value: totalBookings, label: `${completedBookings} Completed Jobs`, color: 'bg-blue-50 text-blue-600' },
+    { icon: Calendar, value: totalBookings, label: `Total Bookings (${completedBookings} completed)`, color: 'bg-blue-50 text-blue-600' },
   ];
 
   const shortcuts = [

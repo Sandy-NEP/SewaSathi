@@ -30,6 +30,29 @@ const findOne = async (column, value) => {
   return DEFAULT_CATEGORIES.find((c) => c[column] === value) || null;
 };
 
+const withProviderCounts = async (categories) => {
+  try {
+    const { data, error } = await getSupabase()
+      .from('provider_services')
+      .select('provider_id, category_id, provider_profiles!inner(verification_status)')
+      .eq('is_active', true);
+    if (error) return categories;
+
+    const counts = new Map();
+    (data || []).forEach((row) => {
+      if (row.provider_profiles?.verification_status !== 'approved') return;
+      if (!counts.has(row.category_id)) counts.set(row.category_id, new Set());
+      counts.get(row.category_id).add(row.provider_id);
+    });
+    return categories.map((category) => ({
+      ...category,
+      provider_count: counts.get(category.id)?.size || 0,
+    }));
+  } catch {
+    return categories;
+  }
+};
+
 export const ServiceCategoryModel = {
   findAll: async ({ activeOnly = true } = {}) => {
     try {
@@ -39,7 +62,7 @@ export const ServiceCategoryModel = {
       if (activeOnly) query = query.eq('is_active', true);
 
       const { data, error } = await query;
-      if (!error && data?.length > 0) return data;
+      if (!error && data?.length > 0) return withProviderCounts(data);
       if (!error && data?.length === 0) {
         try {
           await supabase.from('service_categories').insert(DEFAULT_CATEGORIES);
@@ -82,9 +105,15 @@ export const ServiceCategoryModel = {
   },
 
   update: async (id, updateFields) => {
+    const { name, slug, description, icon_name, icon_path, is_active } = updateFields;
+    const fields = Object.fromEntries(
+      Object.entries({ name, slug, description, icon_name, icon_path, is_active })
+        .filter(([, value]) => value !== undefined)
+    );
+
     const { data, error } = await getSupabase()
       .from('service_categories')
-      .update(updateFields)
+      .update(fields)
       .eq('id', id)
       .select()
       .single();

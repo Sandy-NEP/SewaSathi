@@ -1,430 +1,680 @@
--- ==============================================================================
--- HandyPro Local Service Marketplace - Complete Database Setup Script
--- Project Supabase URL: https://oqcmfyvvavkhkurrqqqn.supabase.co
--- Run this entire script in Supabase Dashboard -> SQL Editor -> New Query -> Run
--- ==============================================================================
+-- =============================================================================
+-- SewaSathi / HandyPro - Complete Supabase Setup
+-- Run this file once in Supabase Dashboard -> SQL Editor -> New query.
+--
+-- WARNING: this script DROPS and recreates every application table.
+-- Back up existing data before running it on a live project.
+--
+-- Seeded accounts use the password: Password123!
+-- (bcrypt hashes are stored in users.password)
+-- =============================================================================
 
--- 1. Extensions
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+-- 1. EXTENSIONS (outside the transaction; Supabase manages these)
+create extension if not exists "uuid-ossp";
+create extension if not exists "pgcrypto";
 
--- 2. Drop existing tables and types in reverse dependency order
-DROP TABLE IF EXISTS notifications CASCADE;
-DROP TABLE IF EXISTS reviews CASCADE;
-DROP TABLE IF EXISTS provider_documents CASCADE;
-DROP TABLE IF EXISTS booking_attachments CASCADE;
-DROP TABLE IF EXISTS bookings CASCADE;
-DROP TABLE IF EXISTS provider_availability CASCADE;
-DROP TABLE IF EXISTS service_areas CASCADE;
-DROP TABLE IF EXISTS provider_services CASCADE;
-DROP TABLE IF EXISTS service_categories CASCADE;
-DROP TABLE IF EXISTS provider_profiles CASCADE;
-DROP TABLE IF EXISTS users CASCADE;
-DROP TYPE IF EXISTS user_role CASCADE;
+begin;
 
--- 3. USERS TABLE
-CREATE TABLE users (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    auth_user_id UUID UNIQUE,
-    role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin', 'provider')),
-    full_name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255),
-    phone VARCHAR(50) UNIQUE,
-    profile_image_path TEXT,
-    address TEXT,
-    building_number VARCHAR(100),
-    city VARCHAR(100),
-    district VARCHAR(100),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 2. RESET (reverse dependency order)
+drop table if exists public.notifications cascade;
+drop table if exists public.reviews cascade;
+drop table if exists public.provider_documents cascade;
+drop table if exists public.booking_attachments cascade;
+drop table if exists public.bookings cascade;
+drop table if exists public.provider_availability cascade;
+drop table if exists public.service_areas cascade;
+drop table if exists public.provider_services cascade;
+drop table if exists public.service_categories cascade;
+drop table if exists public.provider_profiles cascade;
+drop table if exists public.users cascade;
+drop type if exists public.user_role cascade;
+
+-- 3. TABLES
+
+-- 3.1 Users (application accounts; password stores a bcrypt hash)
+create table public.users (
+    id uuid primary key default gen_random_uuid(),
+    auth_user_id uuid unique,
+    role varchar(20) not null default 'user'
+        check (role in ('user', 'admin', 'provider')),
+    full_name varchar(255) not null,
+    email varchar(255) unique not null,
+    password varchar(255),
+    phone varchar(50) unique,
+    profile_image_path text,
+    address text,
+    building_number varchar(100),
+    city varchar(100),
+    district varchar(100),
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
 );
 
--- 4. PROVIDER PROFILES TABLE
-CREATE TABLE provider_profiles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    bio TEXT,
-    experience_years INTEGER DEFAULT 0 CHECK (experience_years >= 0),
-    service_area VARCHAR(100),
-    verification_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending', 'approved', 'rejected', 'suspended')),
-    average_rating NUMERIC(3, 2) DEFAULT 0.00 CHECK (average_rating >= 0 AND average_rating <= 5),
-    total_reviews INTEGER DEFAULT 0 CHECK (total_reviews >= 0),
-    completed_jobs INTEGER DEFAULT 0 CHECK (completed_jobs >= 0),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.2 Provider profiles
+create table public.provider_profiles (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid unique not null references public.users(id) on delete cascade,
+    bio text,
+    experience_years integer default 0 check (experience_years >= 0),
+    service_area varchar(100),
+    verification_status varchar(20) not null default 'pending'
+        check (verification_status in ('pending', 'approved', 'rejected', 'suspended')),
+    average_rating numeric(3, 2) default 0.00
+        check (average_rating >= 0 and average_rating <= 5),
+    total_reviews integer default 0 check (total_reviews >= 0),
+    completed_jobs integer default 0 check (completed_jobs >= 0),
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
 );
 
--- 5. SERVICE CATEGORIES TABLE
-CREATE TABLE service_categories (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    name VARCHAR(100) UNIQUE NOT NULL,
-    slug VARCHAR(100) UNIQUE NOT NULL,
-    description TEXT,
-    icon_name VARCHAR(100) DEFAULT 'Wrench',
-    icon_path TEXT,
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.3 Service categories
+create table public.service_categories (
+    id uuid primary key default gen_random_uuid(),
+    name varchar(100) unique not null,
+    slug varchar(100) unique not null,
+    description text,
+    icon_name varchar(100) default 'Wrench',
+    icon_path text,
+    is_active boolean default true,
+    created_at timestamptz default now()
 );
 
--- 6. PROVIDER SERVICES TABLE
-CREATE TABLE provider_services (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
-    category_id UUID NOT NULL REFERENCES service_categories(id) ON DELETE RESTRICT,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    starting_price NUMERIC(10, 2) NOT NULL DEFAULT 0.00 CHECK (starting_price >= 0),
-    pricing_type VARCHAR(50) NOT NULL DEFAULT 'starting_from' CHECK (pricing_type IN ('fixed', 'hourly', 'starting_from', 'negotiable')),
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.4 Provider services
+create table public.provider_services (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.provider_profiles(id) on delete cascade,
+    category_id uuid not null references public.service_categories(id) on delete restrict,
+    title varchar(255) not null,
+    description text,
+    starting_price numeric(10, 2) not null default 0.00 check (starting_price >= 0),
+    pricing_type varchar(50) not null default 'starting_from'
+        check (pricing_type in ('fixed', 'hourly', 'starting_from', 'negotiable')),
+    is_active boolean default true,
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
 );
 
--- 7. SERVICE AREAS TABLE
-CREATE TABLE service_areas (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
-    city VARCHAR(100) NOT NULL,
-    district VARCHAR(100),
-    area_name VARCHAR(255),
-    radius_km NUMERIC(6, 2) DEFAULT 10.00 CHECK (radius_km >= 0),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.5 Service areas
+create table public.service_areas (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.provider_profiles(id) on delete cascade,
+    city varchar(100) not null,
+    district varchar(100),
+    area_name varchar(255),
+    radius_km numeric(6, 2) default 10.00 check (radius_km >= 0),
+    created_at timestamptz default now()
 );
 
--- 8. PROVIDER AVAILABILITY TABLE
-CREATE TABLE provider_availability (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
-    day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
-    start_time TIME NOT NULL DEFAULT '08:00:00',
-    end_time TIME NOT NULL DEFAULT '18:00:00',
-    is_available BOOLEAN DEFAULT TRUE,
-    CONSTRAINT unique_provider_day UNIQUE (provider_id, day_of_week)
+-- 3.6 Weekly availability
+create table public.provider_availability (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.provider_profiles(id) on delete cascade,
+    day_of_week smallint not null check (day_of_week between 0 and 6),
+    start_time time not null default '08:00:00',
+    end_time time not null default '18:00:00',
+    is_available boolean default true,
+    constraint unique_provider_day unique (provider_id, day_of_week)
 );
 
--- 9. BOOKINGS TABLE
-CREATE TABLE bookings (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    customer_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE RESTRICT,
-    provider_service_id UUID REFERENCES provider_services(id) ON DELETE SET NULL,
-    issue_description TEXT NOT NULL,
-    service_address TEXT NOT NULL,
-    building_number VARCHAR(100),
-    city VARCHAR(100),
-    district VARCHAR(100),
-    scheduled_date DATE NOT NULL,
-    scheduled_start TIME NOT NULL,
-    scheduled_end TIME,
-    status VARCHAR(30) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected', 'cancelled', 'in_progress', 'completed', 'no_show')),
-    estimated_price NUMERIC(10, 2) CHECK (estimated_price >= 0),
-    final_price NUMERIC(10, 2) CHECK (final_price >= 0),
-    customer_note TEXT,
-    provider_note TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    completed_at TIMESTAMP WITH TIME ZONE
+-- 3.7 Bookings
+create table public.bookings (
+    id uuid primary key default gen_random_uuid(),
+    customer_id uuid not null references public.users(id) on delete restrict,
+    provider_id uuid not null references public.provider_profiles(id) on delete restrict,
+    provider_service_id uuid references public.provider_services(id) on delete set null,
+    issue_description text not null,
+    service_address text not null,
+    building_number varchar(100),
+    city varchar(100),
+    district varchar(100),
+    scheduled_date date not null,
+    scheduled_start time not null,
+    scheduled_end time,
+    status varchar(30) not null default 'pending'
+        check (status in ('pending', 'accepted', 'rejected', 'cancelled', 'in_progress', 'completed', 'no_show')),
+    estimated_price numeric(10, 2) check (estimated_price >= 0),
+    final_price numeric(10, 2) check (final_price >= 0),
+    customer_note text,
+    provider_note text,
+    created_at timestamptz default now(),
+    updated_at timestamptz default now(),
+    completed_at timestamptz
 );
 
--- 10. BOOKING ATTACHMENTS TABLE
-CREATE TABLE booking_attachments (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    booking_id UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
-    file_path TEXT NOT NULL,
-    file_type VARCHAR(100),
-    file_size INTEGER,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.8 Booking attachments
+create table public.booking_attachments (
+    id uuid primary key default gen_random_uuid(),
+    booking_id uuid not null references public.bookings(id) on delete cascade,
+    file_path text not null,
+    file_type varchar(100),
+    file_size integer,
+    created_at timestamptz default now()
 );
 
--- 11. PROVIDER DOCUMENTS TABLE
-CREATE TABLE provider_documents (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
-    document_type VARCHAR(50) NOT NULL CHECK (document_type IN ('nid_front', 'nid_back', 'service_certificate', 'experience_certificate', 'other')),
-    file_path TEXT NOT NULL,
-    verification_status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending', 'approved', 'rejected')),
-    admin_note TEXT,
-    reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
-    reviewed_at TIMESTAMP WITH TIME ZONE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.9 Provider verification documents
+create table public.provider_documents (
+    id uuid primary key default gen_random_uuid(),
+    provider_id uuid not null references public.provider_profiles(id) on delete cascade,
+    document_type varchar(50) not null
+        check (document_type in ('nid_front', 'nid_back', 'service_certificate', 'experience_certificate', 'other')),
+    file_path text not null,
+    verification_status varchar(20) not null default 'pending'
+        check (verification_status in ('pending', 'approved', 'rejected')),
+    admin_note text,
+    reviewed_by uuid references public.users(id) on delete set null,
+    reviewed_at timestamptz,
+    created_at timestamptz default now()
 );
 
--- 12. REVIEWS TABLE
-CREATE TABLE reviews (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    booking_id UUID UNIQUE NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
-    customer_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    provider_id UUID NOT NULL REFERENCES provider_profiles(id) ON DELETE CASCADE,
-    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
-    comment TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.10 Reviews (one per completed booking)
+create table public.reviews (
+    id uuid primary key default gen_random_uuid(),
+    booking_id uuid unique not null references public.bookings(id) on delete cascade,
+    customer_id uuid not null references public.users(id) on delete restrict,
+    provider_id uuid not null references public.provider_profiles(id) on delete cascade,
+    rating integer not null check (rating between 1 and 5),
+    comment text,
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
 );
 
--- 13. NOTIFICATIONS TABLE
-CREATE TABLE notifications (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    type VARCHAR(100) NOT NULL,
-    title VARCHAR(255) NOT NULL,
-    message TEXT NOT NULL,
-    reference_type VARCHAR(50),
-    reference_id UUID,
-    is_read BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+-- 3.11 Notifications
+create table public.notifications (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references public.users(id) on delete cascade,
+    type varchar(100) not null,
+    title varchar(255) not null,
+    message text not null,
+    reference_type varchar(50),
+    reference_id uuid,
+    is_read boolean default false,
+    created_at timestamptz default now()
 );
 
--- INDEXES
-CREATE INDEX idx_users_email ON users(email);
-CREATE INDEX idx_users_role ON users(role);
-CREATE INDEX idx_provider_profiles_verification_status ON provider_profiles(verification_status);
-CREATE INDEX idx_provider_services_category_id ON provider_services(category_id);
-CREATE INDEX idx_provider_services_provider_id ON provider_services(provider_id);
-CREATE INDEX idx_service_areas_city ON service_areas(city);
-CREATE INDEX idx_bookings_customer_id ON bookings(customer_id);
-CREATE INDEX idx_bookings_provider_id ON bookings(provider_id);
-CREATE INDEX idx_bookings_status ON bookings(status);
-CREATE INDEX idx_reviews_provider_id ON reviews(provider_id);
-CREATE INDEX idx_notifications_user_unread ON notifications(user_id, is_read);
+-- 4. INDEXES
+-- users(email) already has a unique index from the constraint.
+create index idx_users_role on public.users(role);
+create index idx_provider_profiles_verification_status on public.provider_profiles(verification_status);
+create index idx_provider_services_category_id on public.provider_services(category_id);
+create index idx_provider_services_provider_id on public.provider_services(provider_id);
+create index idx_service_areas_provider_id on public.service_areas(provider_id);
+create index idx_service_areas_city on public.service_areas(city);
+create index idx_bookings_customer_id on public.bookings(customer_id);
+create index idx_bookings_provider_id on public.bookings(provider_id);
+create index idx_bookings_status on public.bookings(status);
+create index idx_booking_attachments_booking_id on public.booking_attachments(booking_id);
+create index idx_provider_documents_provider_id on public.provider_documents(provider_id);
+create index idx_reviews_provider_id on public.reviews(provider_id);
+create index idx_reviews_customer_id on public.reviews(customer_id);
+create index idx_notifications_user_unread on public.notifications(user_id, is_read);
 
--- TRIGGERS & FUNCTIONS
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = NOW();
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+-- 5. TRIGGERS AND FUNCTIONS
 
-DROP TRIGGER IF EXISTS trg_users_updated_at ON users;
-CREATE TRIGGER trg_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+create or replace function public.update_updated_at_column()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
 
-DROP TRIGGER IF EXISTS trg_provider_profiles_updated_at ON provider_profiles;
-CREATE TRIGGER trg_provider_profiles_updated_at BEFORE UPDATE ON provider_profiles FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_users_updated_at on public.users;
+create trigger trg_users_updated_at
+    before update on public.users
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_provider_services_updated_at ON provider_services;
-CREATE TRIGGER trg_provider_services_updated_at BEFORE UPDATE ON provider_services FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_provider_profiles_updated_at on public.provider_profiles;
+create trigger trg_provider_profiles_updated_at
+    before update on public.provider_profiles
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_bookings_updated_at ON bookings;
-CREATE TRIGGER trg_bookings_updated_at BEFORE UPDATE ON bookings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_provider_services_updated_at on public.provider_services;
+create trigger trg_provider_services_updated_at
+    before update on public.provider_services
+    for each row execute function public.update_updated_at_column();
 
-DROP TRIGGER IF EXISTS trg_reviews_updated_at ON reviews;
-CREATE TRIGGER trg_reviews_updated_at BEFORE UPDATE ON reviews FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+drop trigger if exists trg_bookings_updated_at on public.bookings;
+create trigger trg_bookings_updated_at
+    before update on public.bookings
+    for each row execute function public.update_updated_at_column();
 
--- Rating auto-recalculation
-CREATE OR REPLACE FUNCTION recalculate_provider_rating()
-RETURNS TRIGGER AS $$
-DECLARE
-    target_provider_id UUID;
-    new_avg NUMERIC(3, 2);
-    new_count INTEGER;
-BEGIN
-    IF (TG_OP = 'DELETE') THEN
-        target_provider_id := OLD.provider_id;
-    ELSE
-        target_provider_id := NEW.provider_id;
-    END IF;
+drop trigger if exists trg_reviews_updated_at on public.reviews;
+create trigger trg_reviews_updated_at
+    before update on public.reviews
+    for each row execute function public.update_updated_at_column();
 
-    SELECT 
-        COALESCE(ROUND(AVG(rating)::numeric, 2), 0.00),
-        COUNT(id)
-    INTO 
-        new_avg, 
-        new_count
-    FROM reviews
-    WHERE provider_id = target_provider_id;
+-- Recalculate a provider's average rating and review count.
+create or replace function public.recalculate_provider_rating()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    target_provider_id uuid;
+    new_avg numeric(3, 2);
+    new_count integer;
+begin
+    if tg_op = 'DELETE' then
+        target_provider_id := old.provider_id;
+    else
+        target_provider_id := new.provider_id;
+    end if;
 
-    UPDATE provider_profiles
-    SET 
-        average_rating = new_avg,
+    select coalesce(round(avg(rating)::numeric, 2), 0.00), count(*)
+    into new_avg, new_count
+    from public.reviews
+    where provider_id = target_provider_id;
+
+    update public.provider_profiles
+    set average_rating = new_avg,
         total_reviews = new_count,
-        updated_at = NOW()
-    WHERE id = target_provider_id;
+        updated_at = now()
+    where id = target_provider_id;
 
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
+    return null;
+end;
+$$;
 
-DROP TRIGGER IF EXISTS trg_recalculate_provider_rating ON reviews;
-CREATE TRIGGER trg_recalculate_provider_rating
-AFTER INSERT OR UPDATE OR DELETE ON reviews
-FOR EACH ROW EXECUTE FUNCTION recalculate_provider_rating();
+drop trigger if exists trg_recalculate_provider_rating on public.reviews;
+create trigger trg_recalculate_provider_rating
+    after insert or update or delete on public.reviews
+    for each row execute function public.recalculate_provider_rating();
 
--- Completed jobs auto-update
-CREATE OR REPLACE FUNCTION update_provider_completed_jobs()
-RETURNS TRIGGER AS $$
-DECLARE
-    target_provider_id UUID;
-    new_completed_count INTEGER;
-BEGIN
-    IF (NEW.status = 'completed' AND (OLD.status IS DISTINCT FROM 'completed')) THEN
-        target_provider_id := NEW.provider_id;
-        IF NEW.completed_at IS NULL THEN
-            NEW.completed_at := NOW();
-        END IF;
+-- Stamp completed_at and refresh the provider's completed-job counter.
+create or replace function public.update_provider_completed_jobs()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+    new_completed_count integer;
+begin
+    if new.status = 'completed' and old.status is distinct from 'completed' then
+        if new.completed_at is null then
+            new.completed_at := now();
+        end if;
 
-        SELECT COUNT(id)
-        INTO new_completed_count
-        FROM bookings
-        WHERE provider_id = target_provider_id AND status = 'completed';
+        select count(*)
+        into new_completed_count
+        from public.bookings
+        where provider_id = new.provider_id and status = 'completed';
 
-        UPDATE provider_profiles
-        SET 
-            completed_jobs = new_completed_count,
-            updated_at = NOW()
-        WHERE id = target_provider_id;
-    END IF;
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
+        update public.provider_profiles
+        set completed_jobs = new_completed_count,
+            updated_at = now()
+        where id = new.provider_id;
+    end if;
 
-DROP TRIGGER IF EXISTS trg_update_provider_completed_jobs ON bookings;
-CREATE TRIGGER trg_update_provider_completed_jobs
-BEFORE UPDATE ON bookings
-FOR EACH ROW EXECUTE FUNCTION update_provider_completed_jobs();
+    return new;
+end;
+$$;
 
--- Sync user role when provider profile is approved or removed
-CREATE OR REPLACE FUNCTION sync_provider_user_role()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF (TG_OP = 'DELETE') THEN
-        UPDATE users
-        SET role = 'user', updated_at = NOW()
-        WHERE id = OLD.user_id AND role = 'provider';
-        RETURN OLD;
-    ELSIF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
-        IF (NEW.verification_status = 'approved') THEN
-            UPDATE users
-            SET role = 'provider', updated_at = NOW()
-            WHERE id = NEW.user_id AND role != 'admin';
-        ELSIF (NEW.verification_status IN ('rejected') AND (TG_OP = 'UPDATE' AND OLD.verification_status IS DISTINCT FROM NEW.verification_status)) THEN
-            UPDATE users
-            SET role = 'user', updated_at = NOW()
-            WHERE id = NEW.user_id AND role = 'provider';
-        END IF;
-        RETURN NEW;
-    END IF;
-    RETURN NULL;
-END;
-$$ LANGUAGE plpgsql;
+drop trigger if exists trg_update_provider_completed_jobs on public.bookings;
+create trigger trg_update_provider_completed_jobs
+    before update on public.bookings
+    for each row execute function public.update_provider_completed_jobs();
 
-DROP TRIGGER IF EXISTS trg_sync_provider_user_role ON provider_profiles;
-CREATE TRIGGER trg_sync_provider_user_role
-AFTER INSERT OR UPDATE OR DELETE ON provider_profiles
-FOR EACH ROW EXECUTE FUNCTION sync_provider_user_role();
+-- Keep users.role in sync with provider approval/removal.
+create or replace function public.sync_provider_user_role()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+    if tg_op = 'DELETE' then
+        update public.users
+        set role = 'user', updated_at = now()
+        where id = old.user_id and role = 'provider';
+        return old;
+    end if;
 
--- ROW LEVEL SECURITY (RLS) POLICIES
-ALTER TABLE users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE provider_profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE service_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE provider_services ENABLE ROW LEVEL SECURITY;
-ALTER TABLE service_areas ENABLE ROW LEVEL SECURITY;
-ALTER TABLE provider_availability ENABLE ROW LEVEL SECURITY;
-ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE booking_attachments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE provider_documents ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
-ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+    if new.verification_status = 'approved' then
+        update public.users
+        set role = 'provider', updated_at = now()
+        where id = new.user_id and role <> 'admin';
+    elsif tg_op = 'UPDATE'
+          and new.verification_status = 'rejected'
+          and old.verification_status is distinct from new.verification_status then
+        update public.users
+        set role = 'user', updated_at = now()
+        where id = new.user_id and role = 'provider';
+    end if;
 
-GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL ROUTINES IN SCHEMA public TO anon, authenticated, service_role;
+    return new;
+end;
+$$;
 
-DROP POLICY IF EXISTS "Allow anon full access on users" ON users;
-DROP POLICY IF EXISTS "Allow anon full access on provider_profiles" ON provider_profiles;
-DROP POLICY IF EXISTS "Allow anon full access on service_categories" ON service_categories;
-DROP POLICY IF EXISTS "Allow anon full access on provider_services" ON provider_services;
-DROP POLICY IF EXISTS "Allow anon full access on service_areas" ON service_areas;
-DROP POLICY IF EXISTS "Allow anon full access on provider_availability" ON provider_availability;
-DROP POLICY IF EXISTS "Allow anon full access on bookings" ON bookings;
-DROP POLICY IF EXISTS "Allow anon full access on booking_attachments" ON booking_attachments;
-DROP POLICY IF EXISTS "Allow anon full access on provider_documents" ON provider_documents;
-DROP POLICY IF EXISTS "Allow anon full access on reviews" ON reviews;
-DROP POLICY IF EXISTS "Allow anon full access on notifications" ON notifications;
+drop trigger if exists trg_sync_provider_user_role on public.provider_profiles;
+create trigger trg_sync_provider_user_role
+    after insert or update or delete on public.provider_profiles
+    for each row execute function public.sync_provider_user_role();
 
-CREATE POLICY "Allow anon full access on users" ON users FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on provider_profiles" ON provider_profiles FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on service_categories" ON service_categories FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on provider_services" ON provider_services FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on service_areas" ON service_areas FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on provider_availability" ON provider_availability FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on bookings" ON bookings FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on booking_attachments" ON booking_attachments FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on provider_documents" ON provider_documents FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on reviews" ON reviews FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
-CREATE POLICY "Allow anon full access on notifications" ON notifications FOR ALL TO anon, authenticated, service_role USING (true) WITH CHECK (true);
+-- 6. SEED DATA
+-- Demo accounts all use the password: Password123!
+-- IDs are deterministic and valid UUIDs so the script is re-runnable on a fresh DB.
 
--- SEED DATA
-INSERT INTO service_categories (id, name, slug, description, icon_name, is_active) VALUES
-('c0000000-0000-0000-0000-000000000001', 'Plumber', 'plumber', 'Pipe fixing, leak repairs, drainage, bathroom fitting, and water supply solutions.', 'Wrench', TRUE),
-('c0000000-0000-0000-0000-000000000002', 'Electrician', 'electrician', 'Wiring, switchboard repair, appliance installation, MCB troubleshooting, and fixture setup.', 'Zap', TRUE),
-('c0000000-0000-0000-0000-000000000003', 'Carpenter', 'carpenter', 'Furniture repair, custom woodwork, door/window fitting, modular kitchen assembly.', 'Hammer', TRUE),
-('c0000000-0000-0000-0000-000000000004', 'Computer Technician', 'computer-technician', 'PC/Laptop hardware troubleshooting, OS install, virus removal, networking setup.', 'Laptop', TRUE),
-('c0000000-0000-0000-0000-000000000005', 'AC Repairer', 'ac-repairer', 'Air conditioner servicing, gas refilling, cooling repair, installation and uninstallation.', 'Fan', TRUE),
-('c0000000-0000-0000-0000-000000000006', 'Mobile Repairer', 'mobile-repairer', 'Smartphone screen replacement, battery fixing, charging port repair, water damage recovery.', 'Smartphone', TRUE),
-('c0000000-0000-0000-0000-000000000007', 'Painter', 'painter', 'Interior/exterior wall painting, waterproofing, putty finish, texture painting.', 'Paintbrush', TRUE),
-('c0000000-0000-0000-0000-000000000008', 'Photographer', 'photographer', 'Events, weddings, portrait photography, product shoots, and drone videography.', 'Camera', TRUE),
-('c0000000-0000-0000-0000-000000000009', 'Tutor', 'tutor', 'Home tutoring for math, science, languages, coding, music, and test prep.', 'GraduationCap', TRUE),
-('c0000000-0000-0000-0000-000000000010', 'Cleaner', 'cleaner', 'Deep home cleaning, sofa/carpet shampooing, kitchen degreasing, office sanitation.', 'Sparkles', TRUE),
-('c0000000-0000-0000-0000-000000000011', 'Mechanic', 'mechanic', 'Two-wheeler and four-wheeler breakdown service, engine tuning, oil change, tyre puncture.', 'Car', TRUE)
-ON CONFLICT (slug) DO NOTHING;
+insert into public.service_categories (id, name, slug, description, icon_name, is_active) values
+('c0000000-0000-0000-0000-000000000001', 'Plumber', 'plumber', 'Pipe fixing, leak repairs, drainage, bathroom fitting, and water supply solutions.', 'Wrench', true),
+('c0000000-0000-0000-0000-000000000002', 'Electrician', 'electrician', 'Wiring, switchboard repair, appliance installation, MCB troubleshooting, and fixture setup.', 'Zap', true),
+('c0000000-0000-0000-0000-000000000003', 'Carpenter', 'carpenter', 'Furniture repair, custom woodwork, door/window fitting, modular kitchen assembly.', 'Hammer', true),
+('c0000000-0000-0000-0000-000000000004', 'Computer Technician', 'computer-technician', 'PC/Laptop hardware troubleshooting, OS install, virus removal, networking setup.', 'Laptop', true),
+('c0000000-0000-0000-0000-000000000005', 'AC Repairer', 'ac-repairer', 'Air conditioner servicing, gas refilling, cooling repair, installation and uninstallation.', 'Fan', true),
+('c0000000-0000-0000-0000-000000000006', 'Mobile Repairer', 'mobile-repairer', 'Smartphone screen replacement, battery fixing, charging port repair, water damage recovery.', 'Smartphone', true),
+('c0000000-0000-0000-0000-000000000007', 'Painter', 'painter', 'Interior/exterior wall painting, waterproofing, putty finish, texture painting.', 'Paintbrush', true),
+('c0000000-0000-0000-0000-000000000008', 'Photographer', 'photographer', 'Events, weddings, portrait photography, product shoots, and drone videography.', 'Camera', true),
+('c0000000-0000-0000-0000-000000000009', 'Tutor', 'tutor', 'Home tutoring for math, science, languages, coding, music, and test prep.', 'GraduationCap', true),
+('c0000000-0000-0000-0000-000000000010', 'Cleaner', 'cleaner', 'Deep home cleaning, sofa/carpet shampooing, kitchen degreasing, office sanitation.', 'Sparkles', true),
+('c0000000-0000-0000-0000-000000000011', 'Mechanic', 'mechanic', 'Two-wheeler and four-wheeler breakdown service, engine tuning, oil change, tyre puncture.', 'Car', true)
+on conflict (slug) do nothing;
 
--- Seed Admin User (Email: admin@handypro.com, Password: Password123!)
-INSERT INTO users (id, role, full_name, email, password, phone, city, district) VALUES
-('u0000000-0000-0000-0000-000000000001', 'admin', 'System Administrator', 'admin@handypro.com', 'Password123!', '+977-9800000000', 'Kathmandu', 'Kathmandu')
-ON CONFLICT (email) DO NOTHING;
+insert into public.users (id, role, full_name, email, password, phone, city, district) values
+('00000000-0000-0000-0000-000000000001', 'admin', 'System Administrator', 'admin@handypro.com', '$2b$10$cS0Srxov8WdXpErupQIR2uC4SyFDzw7SqtYAjXhFz4aXCnAGmDYwy', '+977-9800000000', 'Kathmandu', 'Kathmandu')
+on conflict (email) do nothing;
 
--- Seed Demo Users (Password: Password123!)
-INSERT INTO users (id, role, full_name, email, password, phone, city, district, address) VALUES
-('u0000000-0000-0000-0000-000000000002', 'user', 'Ram Sharma (Plumber & Customer)', 'ram.plumber@handypro.com', 'Password123!', '+977-9841111111', 'Kathmandu', 'Kathmandu', 'Baneshwor, Ward 10'),
-('u0000000-0000-0000-0000-000000000003', 'user', 'Sita Verma (Electrician)', 'sita.electrician@handypro.com', 'Password123!', '+977-9842222222', 'Lalitpur', 'Lalitpur', 'Pulchowk, Ward 3'),
-('u0000000-0000-0000-0000-000000000004', 'user', 'Bikash Thapa (IT Specialist)', 'bikash.tech@handypro.com', 'Password123!', '+977-9843333333', 'Kathmandu', 'Kathmandu', 'Putalisadak, Ward 28'),
-('u0000000-0000-0000-0000-000000000005', 'user', 'Hari Prasad (Customer)', 'customer@handypro.com', 'Password123!', '+977-9844444444', 'Bhaktapur', 'Bhaktapur', 'Suryabinayak, Ward 5'),
-('u0000000-0000-0000-0000-000000000006', 'user', 'Ramesh KC (AC Specialist - Pending)', 'ramesh.pending@handypro.com', 'Password123!', '+977-9845555555', 'Kathmandu', 'Kathmandu', 'Koteshwor, Ward 32')
-ON CONFLICT (email) DO NOTHING;
+insert into public.users (id, role, full_name, email, password, phone, city, district, address) values
+('00000000-0000-0000-0000-000000000002', 'user', 'Ram Sharma (Plumber & Customer)', 'ram.plumber@handypro.com', '$2b$10$7VlkS6iUXfAK3x52SeSPEOSea1rAvhWcsvCwYJA3boMEVbZjyWEFK', '+977-9841111111', 'Kathmandu', 'Kathmandu', 'Baneshwor, Ward 10'),
+('00000000-0000-0000-0000-000000000003', 'user', 'Sita Verma (Electrician)', 'sita.electrician@handypro.com', '$2b$10$TvHAt0vWZfb7oo3UfxXEPeyiJp1oY.Rm2m0AWKMNgF/YCpaGdxt3q', '+977-9842222222', 'Lalitpur', 'Lalitpur', 'Pulchowk, Ward 3'),
+('00000000-0000-0000-0000-000000000004', 'user', 'Bikash Thapa (IT Specialist)', 'bikash.tech@handypro.com', '$2b$10$MHy2xmCiSTVm1bTIddAHs.P/i92LMayncSpbquQYrvkE8f4OAL8ce', '+977-9843333333', 'Kathmandu', 'Kathmandu', 'Putalisadak, Ward 28'),
+('00000000-0000-0000-0000-000000000005', 'user', 'Hari Prasad (Customer)', 'customer@handypro.com', '$2b$10$vIeAvze9164goUEYsIG.tuSPaQzqGsbjcXyxbrqbVlqblqnIrBxxu', '+977-9844444444', 'Bhaktapur', 'Bhaktapur', 'Suryabinayak, Ward 5'),
+('00000000-0000-0000-0000-000000000006', 'user', 'Ramesh KC (AC Specialist - Pending)', 'ramesh.pending@handypro.com', '$2b$10$xRbvwxTZzd.E57K33xvmJOBEpcTgatV.18q8QRfXx9uZNGzrAHSQ2', '+977-9845555555', 'Kathmandu', 'Kathmandu', 'Koteshwor, Ward 32')
+on conflict (email) do nothing;
 
--- Seed Provider Profiles
-INSERT INTO provider_profiles (id, user_id, bio, experience_years, verification_status, average_rating, total_reviews, completed_jobs) VALUES
-('p0000000-0000-0000-0000-000000000001', 'u0000000-0000-0000-0000-000000000002', 'Certified master plumber with over 8 years experience in residential and commercial pipefitting, sanitary repairs, and leak diagnostics.', 8, 'approved', 4.90, 48, 52),
-('p0000000-0000-0000-0000-000000000002', 'u0000000-0000-0000-0000-000000000003', 'Licensed electrical engineer & technician specializing in modern home wiring, circuit breaker diagnosis, and emergency electrical fixes.', 6, 'approved', 4.85, 34, 39),
-('p0000000-0000-0000-0000-000000000003', 'u0000000-0000-0000-0000-000000000004', 'Hardware engineer offering fast on-site laptop repair, motherboard diagnostic, SSD upgrades, and home Wi-Fi setup.', 5, 'approved', 4.95, 29, 31),
-('p0000000-0000-0000-0000-000000000004', 'u0000000-0000-0000-0000-000000000006', 'HVAC certified technician for residential split AC installation, gas refilling, and seasonal service.', 4, 'pending', 0.00, 0, 0)
-ON CONFLICT (user_id) DO NOTHING;
+insert into public.provider_profiles (id, user_id, bio, experience_years, verification_status, average_rating, total_reviews, completed_jobs) values
+('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', 'Certified master plumber with over 8 years experience in residential and commercial pipefitting, sanitary repairs, and leak diagnostics.', 8, 'approved', 4.90, 48, 52),
+('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', 'Licensed electrical engineer & technician specializing in modern home wiring, circuit breaker diagnosis, and emergency electrical fixes.', 6, 'approved', 0.00, 0, 39),
+('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004', 'Hardware engineer offering fast on-site laptop repair, motherboard diagnostic, SSD upgrades, and home Wi-Fi setup.', 5, 'approved', 0.00, 0, 31),
+('10000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000006', 'HVAC certified technician for residential split AC installation, gas refilling, and seasonal service.', 4, 'pending', 0.00, 0, 0)
+on conflict (user_id) do nothing;
 
--- Seed Provider Services
-INSERT INTO provider_services (id, provider_id, category_id, title, description, starting_price, pricing_type, is_active) VALUES
-('s0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'Bathroom Leakage & Pipe Repair', 'Comprehensive detection and repair of leaking water pipes, faucets, flush tanks, and drainage blocks.', 500.00, 'starting_from', TRUE),
-('s0000000-0000-0000-0000-000000000002', 'p0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'Water Motor & Overhead Tank Installation', 'Installation, wiring coordination, and pressure testing for residential water pump motors and tanks.', 1200.00, 'fixed', TRUE),
-('s0000000-0000-0000-0000-000000000002', 'p0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Emergency Short Circuit & MCB Tripping Fix', 'Rapid troubleshooting of burnt sockets, short circuits, tripped main breakers, and power loss.', 600.00, 'starting_from', TRUE),
-('s0000000-0000-0000-0000-000000000004', 'p0000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Full Room Electrical Wiring & Fixture Setup', 'Complete concealed wiring, ceiling fan, LED panel light, and modular switchboard installations.', 1500.00, 'starting_from', TRUE),
-('s0000000-0000-0000-0000-000000000005', 'p0000000-0000-0000-0000-000000000004', 'c0000000-0000-0000-0000-000000000004', 'Laptop Screen & Keyboard Replacement', 'Original display replacement and keyboard fixing for Dell, HP, Lenovo, Asus, and Apple MacBooks.', 800.00, 'starting_from', TRUE)
-ON CONFLICT (id) DO NOTHING;
+insert into public.provider_services (id, provider_id, category_id, title, description, starting_price, pricing_type, is_active) values
+('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'Bathroom Leakage & Pipe Repair', 'Comprehensive detection and repair of leaking water pipes, faucets, flush tanks, and drainage blocks.', 500.00, 'starting_from', true),
+('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'Water Motor & Overhead Tank Installation', 'Installation, wiring coordination, and pressure testing for residential water pump motors and tanks.', 1200.00, 'fixed', true),
+('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Emergency Short Circuit & MCB Tripping Fix', 'Rapid troubleshooting of burnt sockets, short circuits, tripped main breakers, and power loss.', 600.00, 'starting_from', true),
+('20000000-0000-0000-0000-000000000004', '10000000-0000-0000-0000-000000000002', 'c0000000-0000-0000-0000-000000000002', 'Full Room Electrical Wiring & Fixture Setup', 'Complete concealed wiring, ceiling fan, LED panel light, and modular switchboard installations.', 1500.00, 'starting_from', true),
+('20000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000004', 'Laptop Screen & Keyboard Replacement', 'Original display replacement and keyboard fixing for Dell, HP, Lenovo, Asus, and Apple MacBooks.', 800.00, 'starting_from', true)
+on conflict (id) do nothing;
 
--- Seed Service Areas
-INSERT INTO service_areas (id, provider_id, city, district, area_name, radius_km) VALUES
-('a0000000-0000-0000-0000-000000000001', 'p0000000-0000-0000-0000-000000000001', 'Kathmandu', 'Kathmandu', 'Baneshwor, Maitighar, Koteshwor, Chabahil', 15.00),
-('a0000000-0000-0000-0000-000000000002', 'p0000000-0000-0000-0000-000000000002', 'Lalitpur', 'Lalitpur', 'Pulchowk, Jawalakhel, Kupondole, Sanepa', 12.00),
-('a0000000-0000-0000-0000-000000000003', 'p0000000-0000-0000-0000-000000000003', 'Kathmandu', 'Kathmandu', 'Entire Kathmandu Valley & Lalitpur Hubs', 20.00)
-ON CONFLICT (id) DO NOTHING;
+insert into public.service_areas (id, provider_id, city, district, area_name, radius_km) values
+('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Kathmandu', 'Kathmandu', 'Baneshwor, Maitighar, Koteshwor, Chabahil', 15.00),
+('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000002', 'Lalitpur', 'Lalitpur', 'Pulchowk, Jawalakhel, Kupondole, Sanepa', 12.00),
+('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'Kathmandu', 'Kathmandu', 'Entire Kathmandu Valley & Lalitpur Hubs', 20.00)
+on conflict (id) do nothing;
 
--- Seed Provider Availability
-INSERT INTO provider_availability (provider_id, day_of_week, start_time, end_time, is_available) VALUES
-('p0000000-0000-0000-0000-000000000001', 1, '08:00:00', '18:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 2, '08:00:00', '18:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 3, '08:00:00', '18:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 4, '08:00:00', '18:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 5, '08:00:00', '18:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 6, '09:00:00', '16:00:00', TRUE),
-('p0000000-0000-0000-0000-000000000001', 0, '10:00:00', '14:00:00', FALSE)
-ON CONFLICT (provider_id, day_of_week) DO NOTHING;
+insert into public.provider_availability (provider_id, day_of_week, start_time, end_time, is_available) values
+('10000000-0000-0000-0000-000000000001', 1, '08:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000001', 2, '08:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000001', 3, '08:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000001', 4, '08:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000001', 5, '08:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000001', 6, '09:00:00', '16:00:00', true),
+('10000000-0000-0000-0000-000000000001', 0, '10:00:00', '14:00:00', false),
+('10000000-0000-0000-0000-000000000002', 1, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 2, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 3, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 4, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 5, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 6, '09:00:00', '18:00:00', true),
+('10000000-0000-0000-0000-000000000002', 0, '09:00:00', '18:00:00', false),
+('10000000-0000-0000-0000-000000000003', 1, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 2, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 3, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 4, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 5, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 6, '10:00:00', '19:00:00', true),
+('10000000-0000-0000-0000-000000000003', 0, '10:00:00', '19:00:00', false)
+on conflict (provider_id, day_of_week) do nothing;
 
--- Seed Sample Completed Booking & Review
-INSERT INTO bookings (id, customer_id, provider_id, provider_service_id, issue_description, service_address, city, district, scheduled_date, scheduled_start, status, estimated_price, final_price, completed_at) VALUES
-('b0000000-0000-0000-0000-000000000001', 'u0000000-0000-0000-0000-000000000005', 'p0000000-0000-0000-0000-000000000001', 's0000000-0000-0000-0000-000000000001', 'Kitchen sink drain was leaking heavily under the counter.', 'Suryabinayak, Bhaktapur', 'Bhaktapur', 'Bhaktapur', CURRENT_DATE - INTERVAL '3 days', '10:00:00', 'completed', 500.00, 550.00, NOW() - INTERVAL '3 days')
-ON CONFLICT (id) DO NOTHING;
+insert into public.bookings (id, customer_id, provider_id, provider_service_id, issue_description, service_address, city, district, scheduled_date, scheduled_start, status, estimated_price, final_price, completed_at) values
+('40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Kitchen sink drain was leaking heavily under the counter.', 'Suryabinayak, Bhaktapur', 'Bhaktapur', 'Bhaktapur', current_date - interval '3 days', '10:00:00', 'completed', 500.00, 550.00, now() - interval '3 days')
+on conflict (id) do nothing;
 
-INSERT INTO reviews (id, booking_id, customer_id, provider_id, rating, comment, created_at) VALUES
-('r0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'u0000000-0000-0000-0000-000000000005', 'p0000000-0000-0000-0000-000000000001', 5, 'Ram arrived right on time and fixed the sink drain pipe in under 30 minutes. Extremely professional and courteous!', NOW() - INTERVAL '3 days')
-ON CONFLICT (booking_id) DO NOTHING;
+insert into public.reviews (id, booking_id, customer_id, provider_id, rating, comment, created_at) values
+('50000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000001', 5, 'Ram arrived right on time and fixed the sink drain pipe in under 30 minutes. Extremely professional and courteous!', now() - interval '3 days')
+on conflict (booking_id) do nothing;
+
+-- 7. ROW LEVEL SECURITY
+-- The Express backend talks to Supabase with the service-role key, which
+-- bypasses RLS. Direct anon/authenticated access is therefore read-only:
+-- all writes must go through the API (which performs authorization checks).
+
+alter table public.users enable row level security;
+alter table public.provider_profiles enable row level security;
+alter table public.service_categories enable row level security;
+alter table public.provider_services enable row level security;
+alter table public.service_areas enable row level security;
+alter table public.provider_availability enable row level security;
+alter table public.bookings enable row level security;
+alter table public.booking_attachments enable row level security;
+alter table public.provider_documents enable row level security;
+alter table public.reviews enable row level security;
+alter table public.notifications enable row level security;
+
+-- Helper functions live in a non-exposed schema.
+create schema if not exists app_private;
+revoke all on schema app_private from public;
+grant usage on schema app_private to authenticated, service_role;
+
+create or replace function app_private.current_user_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select u.id
+    from public.users u
+    where u.auth_user_id = auth.uid()
+    limit 1;
+$$;
+
+create or replace function app_private.is_provider_owner(target_provider_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select exists (
+        select 1
+        from public.provider_profiles p
+        where p.id = target_provider_id
+          and p.user_id = app_private.current_user_id()
+    );
+$$;
+
+create or replace function app_private.can_access_booking(target_booking_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+    select exists (
+        select 1
+        from public.bookings b
+        where b.id = target_booking_id
+          and (
+              b.customer_id = app_private.current_user_id()
+              or app_private.is_provider_owner(b.provider_id)
+          )
+    );
+$$;
+
+revoke all on function app_private.current_user_id() from public;
+revoke all on function app_private.is_provider_owner(uuid) from public;
+revoke all on function app_private.can_access_booking(uuid) from public;
+grant execute on function app_private.current_user_id() to authenticated, service_role;
+grant execute on function app_private.is_provider_owner(uuid) to authenticated, service_role;
+grant execute on function app_private.can_access_booking(uuid) to authenticated, service_role;
+
+-- users: only the signed-in user may read their own row.
+create policy users_select_own on public.users
+    for select to authenticated
+    using (id = app_private.current_user_id());
+
+-- provider_profiles: approved profiles are public; owners can always read theirs.
+create policy provider_profiles_select_public on public.provider_profiles
+    for select to anon, authenticated
+    using (verification_status = 'approved');
+
+create policy provider_profiles_select_own on public.provider_profiles
+    for select to authenticated
+    using (user_id = app_private.current_user_id());
+
+-- service_categories: active categories are public.
+create policy service_categories_select_active on public.service_categories
+    for select to anon, authenticated
+    using (is_active = true);
+
+-- provider_services: public only for active services of approved providers.
+create policy provider_services_select_public on public.provider_services
+    for select to anon, authenticated
+    using (
+        is_active = true
+        and exists (
+            select 1
+            from public.provider_profiles p
+            where p.id = provider_id
+              and p.verification_status = 'approved'
+        )
+    );
+
+create policy provider_services_select_own on public.provider_services
+    for select to authenticated
+    using (app_private.is_provider_owner(provider_id));
+
+-- service_areas: public only for approved providers.
+create policy service_areas_select_public on public.service_areas
+    for select to anon, authenticated
+    using (
+        exists (
+            select 1
+            from public.provider_profiles p
+            where p.id = provider_id
+              and p.verification_status = 'approved'
+        )
+    );
+
+create policy service_areas_select_own on public.service_areas
+    for select to authenticated
+    using (app_private.is_provider_owner(provider_id));
+
+-- provider_availability: public only for approved providers.
+create policy provider_availability_select_public on public.provider_availability
+    for select to anon, authenticated
+    using (
+        exists (
+            select 1
+            from public.provider_profiles p
+            where p.id = provider_id
+              and p.verification_status = 'approved'
+        )
+    );
+
+create policy provider_availability_select_own on public.provider_availability
+    for select to authenticated
+    using (app_private.is_provider_owner(provider_id));
+
+-- bookings: visible to the customer, the provider owner, or service_role.
+create policy bookings_select_related on public.bookings
+    for select to authenticated
+    using (
+        customer_id = app_private.current_user_id()
+        or app_private.is_provider_owner(provider_id)
+    );
+
+-- booking_attachments: follow the parent booking's visibility.
+create policy booking_attachments_select_related on public.booking_attachments
+    for select to authenticated
+    using (app_private.can_access_booking(booking_id));
+
+-- provider_documents: owner and service_role only (admins use the API).
+create policy provider_documents_select_own on public.provider_documents
+    for select to authenticated
+    using (app_private.is_provider_owner(provider_id));
+
+-- reviews: public marketplace content.
+create policy reviews_select_public on public.reviews
+    for select to anon, authenticated
+    using (true);
+
+-- notifications: owner only.
+create policy notifications_select_own on public.notifications
+    for select to authenticated
+    using (user_id = app_private.current_user_id());
+
+-- Table privileges: RLS filters rows, these grants decide which operations
+-- are even possible. No INSERT/UPDATE/DELETE grants for anon or authenticated.
+revoke all privileges on table
+    public.users,
+    public.provider_profiles,
+    public.service_categories,
+    public.provider_services,
+    public.service_areas,
+    public.provider_availability,
+    public.bookings,
+    public.booking_attachments,
+    public.provider_documents,
+    public.reviews,
+    public.notifications
+from anon, authenticated;
+
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on table
+    public.service_categories,
+    public.provider_profiles,
+    public.provider_services,
+    public.service_areas,
+    public.provider_availability
+to anon, authenticated;
+
+-- Reviews are public, but customer_id is not exposed to direct clients.
+grant select (id, booking_id, provider_id, rating, comment, created_at, updated_at)
+on public.reviews to anon, authenticated;
+
+-- users: exclude password and auth_user_id from client reads.
+grant select (
+    id, role, full_name, email, phone, profile_image_path,
+    address, building_number, city, district, created_at, updated_at
+) on public.users to authenticated;
+
+grant select on table
+    public.bookings,
+    public.booking_attachments,
+    public.provider_documents,
+    public.notifications
+to authenticated;
+
+grant all privileges on table
+    public.users,
+    public.provider_profiles,
+    public.service_categories,
+    public.provider_services,
+    public.service_areas,
+    public.provider_availability,
+    public.bookings,
+    public.booking_attachments,
+    public.provider_documents,
+    public.reviews,
+    public.notifications
+to service_role;
+
+-- 8. STORAGE BUCKETS
+-- The app stores public object URLs in *_path columns, so these buckets are
+-- public by design. Provider documents should be moved behind signed URLs if
+-- you need private verification files.
+insert into storage.buckets (id, name, public, file_size_limit)
+values
+    ('profile-images', 'profile-images', true, 10485760),
+    ('booking-issues', 'booking-issues', true, 10485760),
+    ('provider-documents', 'provider-documents', true, 10485760),
+    ('service-images', 'service-images', true, 10485760)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit;
+
+commit;

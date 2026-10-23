@@ -8,7 +8,9 @@ import { Wrench, Mail, Lock, AlertCircle, ArrowRight, ShieldCheck, UserCheck } f
 export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/';
+  const redirect = new URLSearchParams(location.search).get('redirect');
+  const from = location.state?.from?.pathname
+    || (redirect?.startsWith('/') && !redirect.startsWith('//') ? redirect : '/');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

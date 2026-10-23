@@ -58,7 +58,7 @@ export const BecomeProvider = () => {
   const [errorMsg, setErrorMsg] = useState(null);
 
   if (!isAuthenticated) {
-    navigate('/login?from=/become-provider');
+    navigate('/login?redirect=/become-provider');
     return null;
   }
 

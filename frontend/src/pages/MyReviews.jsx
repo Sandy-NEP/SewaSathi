@@ -52,7 +52,7 @@ export const MyReviews = () => {
 
               {r.comment && (
                 <p className="text-xs text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                  "{r.comment}"
+                  {r.comment}
                 </p>
               )}
             </div>

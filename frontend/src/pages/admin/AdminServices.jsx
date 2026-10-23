@@ -33,7 +33,7 @@ export const AdminServices = () => {
     setName(c.name);
     setSlug(c.slug);
     setDescription(c.description || '');
-    setIcon(c.icon || '');
+    setIcon(c.icon_name || '');
     setIsModalOpen(true);
   };
 
@@ -45,7 +45,7 @@ export const AdminServices = () => {
         name,
         slug: slug || name.toLowerCase().replace(/\s+/g, '-'),
         description,
-        icon,
+        icon_name: icon,
       }).unwrap();
       setIsModalOpen(false);
       refetch();

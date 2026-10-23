@@ -172,6 +172,8 @@ export const ProviderModel = {
     search = '',
     city = '',
     min_rating = 0,
+    pricing_type = '',
+    day_of_week = null,
     sort_by = 'rating',
     page = 1,
     limit = 20,
@@ -179,6 +181,61 @@ export const ProviderModel = {
     exclude_user_id = null,
   } = {}) => {
     const supabase = getSupabase();
+    const empty = { providers: [], total: 0, page, limit, totalPages: 0 };
+    const term = String(search || '').replace(/[(),"']/g, ' ').trim();
+
+    // PostgREST cannot OR across an embedded relation, so resolve filters to provider ids first.
+    const idSets = [];
+    const addProviderIds = async (builder) => {
+      const { data, error } = await builder;
+      if (error) {
+        console.warn('Provider filter lookup note:', error.message);
+        return;
+      }
+      idSets.push(new Set((data || []).map((row) => row.provider_id)));
+    };
+
+    if (category_slug) {
+      await addProviderIds(supabase.from('provider_services')
+        .select('provider_id, service_categories!inner(slug)')
+        .eq('service_categories.slug', category_slug)
+        .eq('is_active', true));
+    }
+    if (pricing_type) {
+      await addProviderIds(supabase.from('provider_services')
+        .select('provider_id')
+        .eq('pricing_type', pricing_type)
+        .eq('is_active', true));
+    }
+    if (day_of_week !== null && day_of_week !== undefined) {
+      await addProviderIds(supabase.from('provider_availability')
+        .select('provider_id')
+        .eq('day_of_week', Number(day_of_week))
+        .eq('is_available', true));
+    }
+
+    let allowedIds = null;
+    if (idSets.length > 0) {
+      allowedIds = [...idSets[0]].filter((id) => idSets.every((set) => set.has(id)));
+      if (allowedIds.length === 0) return empty;
+    }
+
+    let nameUserIds = [];
+    let searchProviderIds = [];
+    if (term) {
+      const { data: users } = await supabase.from('users').select('id').ilike('full_name', `%${term}%`);
+      nameUserIds = (users || []).map((u) => u.id);
+
+      const { data: categories } = await supabase.from('service_categories').select('id').ilike('name', `%${term}%`);
+      const categoryIds = (categories || []).map((c) => c.id);
+      let serviceQuery = supabase.from('provider_services').select('provider_id').eq('is_active', true);
+      serviceQuery = categoryIds.length > 0
+        ? serviceQuery.or(`title.ilike.%${term}%,category_id.in.(${categoryIds.join(',')})`)
+        : serviceQuery.ilike('title', `%${term}%`);
+      const { data: services } = await serviceQuery;
+      searchProviderIds = [...new Set((services || []).map((s) => s.provider_id))];
+    }
+
     let query = supabase
       .from('provider_profiles')
       .select(`
@@ -207,17 +264,28 @@ export const ProviderModel = {
 
     if (status) query = query.eq('verification_status', status);
     if (exclude_user_id) query = query.neq('user_id', exclude_user_id);
+    if (allowedIds) query = query.in('id', allowedIds);
     if (min_rating) query = query.gte('average_rating', min_rating);
-    if (search) query = query.or(`users.full_name.ilike.%${search}%,bio.ilike.%${search}%`);
+    if (term) {
+      const filters = [`bio.ilike.%${term}%`];
+      if (nameUserIds.length > 0) filters.push(`user_id.in.(${nameUserIds.join(',')})`);
+      if (searchProviderIds.length > 0) filters.push(`id.in.(${searchProviderIds.join(',')})`);
+      query = query.or(filters.join(','));
+    }
     if (city) query = query.ilike('users.city', `%${city}%`);
-    query = query.order(sort_by === 'jobs' ? 'completed_jobs' : 'average_rating', { ascending: false });
+
+    const sortColumn = { jobs: 'completed_jobs', newest: 'created_at' }[sort_by] || 'average_rating';
+    query = query.order(sortColumn, { ascending: false });
 
     const from = (page - 1) * limit;
-    const { data, count, error } = await query.range(from, from + limit - 1);
+    const priceSort = sort_by === 'price_low' || sort_by === 'price_high';
+    // ponytail: price sorts scan all matches; move to an RPC/aggregate column if provider count grows.
+    if (!priceSort) query = query.range(from, from + limit - 1);
+    const { data, count, error } = await query;
 
     if (error) {
       console.error('Error searching providers in Supabase:', error);
-      return { providers: [], total: 0, page, limit, totalPages: 0 };
+      return empty;
     }
 
     const providerIds = (data || []).map((p) => p.id);
@@ -250,13 +318,16 @@ export const ProviderModel = {
       };
     });
 
-    if (category_slug) {
-      providers = providers.filter((p) =>
-        p.services.some((s) => s.service_categories?.slug === category_slug)
-      );
+    if (priceSort) {
+      providers.sort((a, b) => (
+        sort_by === 'price_low'
+          ? a.min_starting_price - b.min_starting_price
+          : b.min_starting_price - a.min_starting_price
+      ));
+      providers = providers.slice(from, from + limit);
     }
 
-    const total = count || providers.length;
+    const total = count ?? providers.length;
     return { providers, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
   },
 

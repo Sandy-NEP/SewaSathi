@@ -7,7 +7,6 @@ import { BookingForm } from '../components/customer/BookingForm.jsx';
 import { Modal } from '../components/common/Modal.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { Rating } from '../components/common/Rating.jsx';
-import { Badge } from '../components/common/Badge.jsx';
 import { Loader } from '../components/common/Loader.jsx';
 import { ErrorMessage } from '../components/common/ErrorMessage.jsx';
 import { formatCurrency, formatDate } from '../utils/formatters.js';
@@ -150,7 +149,6 @@ export const ServiceDetails = () => {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900">{full_name}</h1>
-                <Badge status={verification_status} />
                 {isOwner && (
                   <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
                     Your Profile
@@ -162,7 +160,7 @@ export const ServiceDetails = () => {
               <div className="flex items-center gap-2">
                 <Rating value={average_rating} showValue size="md" />
                 <span className="text-xs text-slate-500 font-medium">
-                  ({total_reviews} client reviews)
+                  ({total_reviews} client review{total_reviews === 1 ? '' : 's'})
                 </span>
               </div>
 
@@ -182,7 +180,7 @@ export const ServiceDetails = () => {
                 )}
                 <span className="flex items-center gap-1 text-emerald-600 font-semibold">
                   <CheckCircle className="w-3.5 h-3.5" />
-                  {completed_jobs} completed jobs
+                  {completed_jobs} completed job{completed_jobs === 1 ? '' : 's'}
                 </span>
               </div>
             </div>
@@ -345,7 +343,7 @@ export const ServiceDetails = () => {
                     </div>
                     {rev.comment && (
                       <p className="text-xs text-slate-600 leading-relaxed pl-10">
-                        "{rev.comment}"
+                        {rev.comment}
                       </p>
                     )}
                   </div>
@@ -432,9 +430,6 @@ export const ServiceDetails = () => {
           provider={provider}
           defaultServiceId={selectedServiceId}
           onCancel={() => setIsBookingModalOpen(false)}
-          onSuccess={(newBooking) => {
-            setIsBookingModalOpen(false);
-          }}
         />
       </Modal>
     </div>

@@ -91,7 +91,7 @@ export const ServiceProviderCard = ({ provider }) => {
             {/* Rating & reviews */}
             <div className="flex items-center gap-1.5 mt-0.5">
               <Rating value={average_rating} showValue size="sm" />
-              <span className="text-xs text-slate-400">({total_reviews} reviews)</span>
+              <span className="text-xs text-slate-400">({total_reviews} review{total_reviews === 1 ? '' : 's'})</span>
             </div>
 
             {/* Location & Experience */}
