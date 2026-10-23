@@ -1,18 +1,56 @@
 import { getSupabase } from '../config/database.js';
+import { documentLabel } from '../utils/constants.js';
+
+const mapProvider = (p, { pricing = false, labelDocuments = false } = {}) => {
+  const primaryService = p.provider_services?.[0];
+  const categoryName =
+    primaryService?.service_categories?.name ||
+    primaryService?.title?.replace(' Services', '') ||
+    'General Service';
+
+  return {
+    ...p,
+    full_name: p.users?.full_name || 'Anonymous User',
+    email: p.users?.email || '',
+    phone: p.users?.phone || '',
+    city: p.users?.city || '',
+    district: p.users?.district || '',
+    address: p.users?.address || '',
+    profile_image_path: p.users?.profile_image_path || null,
+    category_name: categoryName,
+    service_title: primaryService?.title || categoryName,
+    ...(pricing ? { starting_price: primaryService?.starting_price || 500 } : {}),
+    documents: labelDocuments
+      ? (p.provider_documents || []).map((d) => ({ ...d, document_name: documentLabel(d.document_type) }))
+      : (p.provider_documents || []),
+  };
+};
+
+const paginated = (data, count, page, limit, mapper) => {
+  const total = count || 0;
+  return {
+    providers: (data || []).map(mapper),
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit) || 1,
+  };
+};
 
 export const AdminModel = {
   getDashboardStats: async () => {
     const supabase = getSupabase();
+    const keys = [
+      'totalUsers',
+      'totalProviders',
+      'pendingProviders',
+      'totalBookings',
+      'completedBookings',
+      'totalReviews',
+      'totalCategories',
+    ];
 
-    const [
-      { count: totalUsers },
-      { count: totalProviders },
-      { count: pendingProviders },
-      { count: totalBookings },
-      { count: completedBookings },
-      { count: totalReviews },
-      { count: totalCategories },
-    ] = await Promise.all([
+    const results = await Promise.all([
       supabase.from('users').select('*', { count: 'exact', head: true }),
       supabase.from('provider_profiles').select('*', { count: 'exact', head: true }).eq('verification_status', 'approved'),
       supabase.from('provider_profiles').select('*', { count: 'exact', head: true }).eq('verification_status', 'pending'),
@@ -22,23 +60,12 @@ export const AdminModel = {
       supabase.from('service_categories').select('*', { count: 'exact', head: true }),
     ]);
 
-    return {
-      totalUsers: totalUsers || 0,
-      totalProviders: totalProviders || 0,
-      pendingProviders: pendingProviders || 0,
-      totalBookings: totalBookings || 0,
-      completedBookings: completedBookings || 0,
-      totalReviews: totalReviews || 0,
-      totalCategories: totalCategories || 0,
-    };
+    return Object.fromEntries(keys.map((key, i) => [key, results[i].count || 0]));
   },
 
   getPendingProviders: async ({ page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, count, error } = await supabase
+    const { data, count, error } = await getSupabase()
       .from('provider_profiles')
       .select(`
         *,
@@ -55,56 +82,20 @@ export const AdminModel = {
       `, { count: 'exact' })
       .eq('verification_status', 'pending')
       .order('created_at', { ascending: true })
-      .range(from, to);
+      .range(from, from + limit - 1);
 
     if (error) {
       console.error('Error fetching pending providers from Supabase:', error);
       return { providers: [], total: 0, page, limit, totalPages: 0 };
     }
 
-    const mapped = (data || []).map((p) => {
-      const primaryService = p.provider_services?.[0];
-      const categoryName = primaryService?.service_categories?.name || primaryService?.title?.replace(' Services', '') || 'General Service';
-      return {
-        ...p,
-        full_name: p.users?.full_name || 'Anonymous User',
-        email: p.users?.email || '',
-        phone: p.users?.phone || '',
-        city: p.users?.city || '',
-        district: p.users?.district || '',
-        address: p.users?.address || '',
-        profile_image_path: p.users?.profile_image_path || null,
-        category_name: categoryName,
-        service_title: primaryService?.title || categoryName,
-        starting_price: primaryService?.starting_price || 500,
-        documents: (p.provider_documents || []).map((d) => ({
-          ...d,
-          document_name: d.document_type === 'nid_front' 
-            ? 'Citizenship / National ID (Front)' 
-            : d.document_type === 'nid_back' 
-            ? 'Citizenship / National ID (Back)' 
-            : d.document_type === 'service_certificate'
-            ? 'Professional / Trade Certificate'
-            : d.document_type === 'experience_certificate'
-            ? 'Experience Certificate'
-            : d.document_type?.replace(/_/g, ' '),
-        })),
-      };
-    });
-
-    const total = count || 0;
-    return {
-      providers: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    return paginated(data, count, page, limit, (p) =>
+      mapProvider(p, { pricing: true, labelDocuments: true })
+    );
   },
 
   getAllProviders: async ({ status = '', search = '', page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase
+    let query = getSupabase()
       .from('provider_profiles')
       .select(`
         *,
@@ -118,51 +109,19 @@ export const AdminModel = {
         provider_documents(id, document_type, file_path, verification_status)
       `, { count: 'exact' });
 
-    if (status) {
-      query = query.eq('verification_status', status);
-    }
-
-    if (search) {
-      query = query.or(`users.full_name.ilike.%${search}%,users.email.ilike.%${search}%`);
-    }
+    if (status) query = query.eq('verification_status', status);
+    if (search) query = query.or(`users.full_name.ilike.%${search}%,users.email.ilike.%${search}%`);
 
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
     const { data, count, error } = await query
       .order('created_at', { ascending: false })
-      .range(from, to);
+      .range(from, from + limit - 1);
 
     if (error) {
       console.error('Error fetching all providers from Supabase:', error);
       return { providers: [], total: 0, page, limit, totalPages: 0 };
     }
 
-    const mapped = (data || []).map((p) => {
-      const primaryService = p.provider_services?.[0];
-      const categoryName = primaryService?.service_categories?.name || primaryService?.title?.replace(' Services', '') || 'General Service';
-      return {
-        ...p,
-        full_name: p.users?.full_name || 'Anonymous User',
-        email: p.users?.email || '',
-        phone: p.users?.phone || '',
-        city: p.users?.city || '',
-        district: p.users?.district || '',
-        address: p.users?.address || '',
-        profile_image_path: p.users?.profile_image_path || null,
-        category_name: categoryName,
-        service_title: primaryService?.title || categoryName,
-        documents: p.provider_documents || [],
-      };
-    });
-
-    const total = count || 0;
-    return {
-      providers: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    return paginated(data, count, page, limit, mapProvider);
   },
 };

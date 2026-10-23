@@ -1,4 +1,5 @@
 import { BookingModel } from '../models/bookingModel.js';
+import { httpError } from '../utils/response.js';
 import { BookingAttachmentModel } from '../models/bookingAttachmentModel.js';
 import { ProviderModel } from '../models/providerModel.js';
 import { ProviderServiceModel } from '../models/providerServiceModel.js';
@@ -27,32 +28,25 @@ export const BookingService = {
     // 1. Verify provider exists and is APPROVED
     const provider = await ProviderModel.findById(provider_id);
     if (!provider) {
-      const err = new Error('Service provider not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Service provider not found.', 404);
     }
 
     if (provider.verification_status !== PROVIDER_STATUS.APPROVED) {
-      const err = new Error('This provider is not currently approved to accept new bookings.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('This provider is not currently approved to accept new bookings.', 400);
     }
 
     // 2. Prevent booking oneself
     if (provider.user_id === customerId) {
-      const err = new Error('You cannot hire yourself or create a service booking for your own provider profile.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('You cannot hire yourself or create a service booking for your own provider profile.', 400);
     }
 
     // 3. Prevent duplicate active booking with the same provider
     const activeBooking = await BookingModel.findActiveByCustomerAndProvider(customerId, provider_id);
     if (activeBooking) {
-      const err = new Error(
-        `You already have an active booking (${activeBooking.status}) with ${provider.full_name || 'this provider'}. Please wait until your current service request is completed or cancelled before booking again.`
+      throw httpError(
+        `You already have an active booking (${activeBooking.status}) with ${provider.full_name || 'this provider'}. Please wait until your current service request is completed or cancelled before booking again.`,
+        400
       );
-      err.statusCode = 400;
-      throw err;
     }
 
     // 4. Check service pricing if selected
@@ -121,9 +115,7 @@ export const BookingService = {
   getBookingDetails: async (bookingId, userId, userRole) => {
     const booking = await BookingModel.findById(bookingId);
     if (!booking) {
-      const err = new Error('Booking not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Booking not found.', 404);
     }
 
     // Authorization check: Customer, Provider owner, or Admin
@@ -133,9 +125,7 @@ export const BookingService = {
     const isAdmin = userRole === 'admin';
 
     if (!isCustomer && !isProviderOwner && !isAdmin) {
-      const err = new Error('You do not have permission to view this booking.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('You do not have permission to view this booking.', 403);
     }
 
     return booking;
@@ -148,9 +138,7 @@ export const BookingService = {
   getProviderBookings: async (userId, options) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Provider profile not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider profile not found.', 404);
     }
     return BookingModel.findByProviderId(provider.id, options);
   },
@@ -158,16 +146,12 @@ export const BookingService = {
   updateBookingStatus: async (bookingId, userId, newStatus, { provider_note, final_price } = {}) => {
     const booking = await BookingModel.findById(bookingId);
     if (!booking) {
-      const err = new Error('Booking not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Booking not found.', 404);
     }
 
     const provider = await ProviderModel.findById(booking.provider_id);
     if (!provider || provider.user_id !== userId) {
-      const err = new Error('Only the assigned provider can update this booking status.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Only the assigned provider can update this booking status.', 403);
     }
 
     // Status Transition State Machine Rules
@@ -182,9 +166,7 @@ export const BookingService = {
     };
 
     if (!validTransitions[current] || !validTransitions[current].includes(newStatus)) {
-      const err = new Error(`Cannot transition booking status from "${current}" to "${newStatus}".`);
-      err.statusCode = 400;
-      throw err;
+      throw httpError(`Cannot transition booking status from "${current}" to "${newStatus}".`, 400);
     }
 
     const updateFields = { status: newStatus };
@@ -241,9 +223,7 @@ export const BookingService = {
   cancelBooking: async (bookingId, userId, reason = '') => {
     const booking = await BookingModel.findById(bookingId);
     if (!booking) {
-      const err = new Error('Booking not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Booking not found.', 404);
     }
 
     const provider = await ProviderModel.findById(booking.provider_id);
@@ -251,15 +231,11 @@ export const BookingService = {
     const isProvider = provider && provider.user_id === userId;
 
     if (!isCustomer && !isProvider) {
-      const err = new Error('Unauthorized to cancel this booking.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Unauthorized to cancel this booking.', 403);
     }
 
     if (booking.status === BOOKING_STATUS.COMPLETED || booking.status === BOOKING_STATUS.CANCELLED) {
-      const err = new Error(`Cannot cancel a booking that is already ${booking.status}.`);
-      err.statusCode = 400;
-      throw err;
+      throw httpError(`Cannot cancel a booking that is already ${booking.status}.`, 400);
     }
 
     const note = isCustomer ? `Cancelled by customer: ${reason}` : `Cancelled by provider: ${reason}`;
@@ -290,15 +266,11 @@ export const BookingService = {
   addAttachment: async (bookingId, userId, attachmentData) => {
     const booking = await BookingModel.findById(bookingId);
     if (!booking) {
-      const err = new Error('Booking not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Booking not found.', 404);
     }
 
     if (booking.customer_id !== userId) {
-      const err = new Error('Only the customer who created this booking can add attachments.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Only the customer who created this booking can add attachments.', 403);
     }
 
     return BookingAttachmentModel.create({

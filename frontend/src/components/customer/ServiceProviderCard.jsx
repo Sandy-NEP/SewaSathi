@@ -1,6 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, MapPin, CheckCircle, ArrowRight, Star, Briefcase, User, Clock } from 'lucide-react';
+import { ShieldCheck, MapPin, CheckCircle, ArrowRight, Briefcase, Clock } from 'lucide-react';
 import { Rating } from '../common/Rating.jsx';
 import { Button } from '../common/Button.jsx';
 import { formatCurrency } from '../../utils/formatters.js';
@@ -32,6 +31,21 @@ export const ServiceProviderCard = ({ provider }) => {
   const activeBooking = activeBookingData?.data?.activeBooking;
 
   const defaultAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80';
+
+  const actions = isOwnProfile
+    ? [
+        { to: `/providers/${id}`, label: 'View Profile', variant: 'outline' },
+        { to: '/provider-dashboard', label: 'Dashboard', variant: 'secondary', className: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold' },
+      ]
+    : hasActiveBooking
+      ? [
+          { to: `/providers/${id}`, label: 'View Details', variant: 'outline' },
+          { to: `/bookings/${activeBooking?.id}`, label: `Active (${activeBooking?.status})`, variant: 'secondary', className: 'bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 font-bold', icon: Clock },
+        ]
+      : [
+          { to: `/providers/${id}`, label: 'View Details', variant: 'outline' },
+          { to: `/providers/${id}?book=true`, label: 'Book Now', variant: 'primary', icon: ArrowRight, iconPosition: 'right' },
+        ];
 
   return (
     <div className="bg-white rounded-3xl p-5 border border-slate-100 shadow-card hover:shadow-elevated transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
@@ -122,46 +136,13 @@ export const ServiceProviderCard = ({ provider }) => {
 
       {/* Action Buttons */}
       <div className="flex items-center gap-2 pt-2 border-t border-slate-50">
-        {isOwnProfile ? (
-          <>
-            <Link to={`/providers/${id}`} className="flex-1">
-              <Button variant="outline" size="sm" className="w-full">
-                View Profile
-              </Button>
-            </Link>
-            <Link to="/provider-dashboard" className="flex-1">
-              <Button variant="secondary" size="sm" className="w-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold">
-                Dashboard
-              </Button>
-            </Link>
-          </>
-        ) : hasActiveBooking ? (
-          <>
-            <Link to={`/providers/${id}`} className="flex-1">
-              <Button variant="outline" size="sm" className="w-full">
-                View Details
-              </Button>
-            </Link>
-            <Link to={`/bookings/${activeBooking?.id}`} className="flex-1">
-              <Button variant="secondary" size="sm" className="w-full bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 font-bold" icon={Clock}>
-                Active ({activeBooking?.status})
-              </Button>
-            </Link>
-          </>
-        ) : (
-          <>
-            <Link to={`/providers/${id}`} className="flex-1">
-              <Button variant="outline" size="sm" className="w-full">
-                View Details
-              </Button>
-            </Link>
-            <Link to={`/providers/${id}?book=true`} className="flex-1">
-              <Button variant="primary" size="sm" className="w-full" icon={ArrowRight} iconPosition="right">
-                Book Now
-              </Button>
-            </Link>
-          </>
-        )}
+        {actions.map(({ to, label, variant, className = '', ...props }) => (
+          <Link key={to} to={to} className="flex-1">
+            <Button variant={variant} size="sm" className={`w-full ${className}`} {...props}>
+              {label}
+            </Button>
+          </Link>
+        ))}
       </div>
     </div>
   );

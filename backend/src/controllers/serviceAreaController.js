@@ -1,31 +1,14 @@
 import { ServiceAreaService } from '../services/serviceAreaService.js';
 import { sendSuccess } from '../utils/response.js';
+import { wrap } from '../utils/asyncHandler.js';
 
-export const ServiceAreaController = {
-  getMyServiceAreas: async (req, res, next) => {
-    try {
-      const areas = await ServiceAreaService.getMyServiceAreas(req.user.id);
-      return sendSuccess(res, areas, 'Service areas retrieved.');
-    } catch (error) {
-      next(error);
-    }
-  },
+export const ServiceAreaController = wrap({
+  getMyServiceAreas: async (req, res) =>
+    sendSuccess(res, await ServiceAreaService.getMyServiceAreas(req.user.id), 'Service areas retrieved.'),
 
-  getProviderServiceAreas: async (req, res, next) => {
-    try {
-      const areas = await ServiceAreaService.getProviderServiceAreas(req.params.providerId);
-      return sendSuccess(res, areas, 'Provider service areas retrieved.');
-    } catch (error) {
-      next(error);
-    }
-  },
+  getProviderServiceAreas: async (req, res) =>
+    sendSuccess(res, await ServiceAreaService.getProviderServiceAreas(req.params.providerId), 'Provider service areas retrieved.'),
 
-  updateServiceAreas: async (req, res, next) => {
-    try {
-      const areas = await ServiceAreaService.updateServiceAreas(req.user.id, req.body.areas || req.body);
-      return sendSuccess(res, areas, 'Service areas updated successfully.');
-    } catch (error) {
-      next(error);
-    }
-  },
-};
+  updateServiceAreas: async (req, res) =>
+    sendSuccess(res, await ServiceAreaService.updateServiceAreas(req.user.id, req.body.areas || req.body), 'Service areas updated successfully.'),
+});

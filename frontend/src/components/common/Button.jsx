@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn } from '../../utils/helpers.js';
 import { Loader2 } from 'lucide-react';
 
@@ -14,15 +13,15 @@ export const Button = ({
   iconPosition = 'left',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-xl transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]';
 
   const variants = {
-    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-200 focus:ring-indigo-500 border border-transparent',
-    secondary: 'bg-slate-800 hover:bg-slate-900 text-white shadow-sm focus:ring-slate-700 border border-transparent',
-    outline: 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 focus:ring-indigo-500 hover:border-slate-300 shadow-sm',
+    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shadow-indigo-200 focus:ring-indigo-500 border border-transparent',
+    secondary: 'bg-slate-800 hover:bg-slate-900 text-white shadow-xs focus:ring-slate-700 border border-transparent',
+    outline: 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 focus:ring-indigo-500 hover:border-slate-300 shadow-xs',
     ghost: 'bg-transparent hover:bg-slate-100 text-slate-600 focus:ring-slate-400',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-200 focus:ring-rose-500 border border-transparent',
-    success: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-200 focus:ring-emerald-500 border border-transparent',
+    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs shadow-rose-200 focus:ring-rose-500 border border-transparent',
+    success: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs shadow-emerald-200 focus:ring-emerald-500 border border-transparent',
   };
 
   const sizes = {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Star } from 'lucide-react';
 import { cn } from '../../utils/helpers.js';
 
@@ -34,7 +33,7 @@ export const Rating = ({
               disabled={!interactive}
               onClick={() => interactive && onChange && onChange(starValue)}
               className={cn(
-                'focus:outline-none transition-colors p-0.5',
+                'focus:outline-hidden transition-colors p-0.5',
                 interactive ? 'cursor-pointer hover:scale-110' : 'cursor-default'
               )}
             >

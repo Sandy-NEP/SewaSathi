@@ -15,7 +15,7 @@
     "build:frontend": "npm run build --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
     "dev:frontend": "npm run dev --prefix frontend",
-    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "install:all": "npm install",
     "test": "npm test --prefix backend"
   },
   "dependencies": {
@@ -23,16 +23,19 @@
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^7.5.0",
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1",
+    "morgan": "^1.12.1",
+    "multer": "^2.5.0",
     "pg": "^8.13.3",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.5",
     "uuid": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
   },
   "keywords": [
     "handypro",
@@ -42,4 +45,3 @@
   "author": "",
   "license": "ISC"
 }
-

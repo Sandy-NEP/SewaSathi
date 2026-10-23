@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSearchProvidersQuery } from '../redux/api/providerApi.js';
 import { useGetCategoriesQuery } from '../redux/api/serviceApi.js';
@@ -131,6 +131,28 @@ export const FindService = () => {
     }
   };
 
+  const filterProps = {
+    categories,
+    selectedCategory: currentCategory,
+    onSelectCategory: (catSlug) => updateParam({ category: catSlug }),
+    filters: {
+      city: currentCity,
+      minRating: currentMinRating,
+      pricingType: currentPricingType,
+      dayOfWeek: currentDayOfWeek,
+      sortBy: currentSort,
+    },
+    onFilterChange: (newFilters) => {
+      const mapped = {};
+      const keys = { city: 'city', minRating: 'min_rating', pricingType: 'pricing_type', dayOfWeek: 'day_of_week', sortBy: 'sort_by' };
+      Object.entries(keys).forEach(([key, param]) => {
+        if (newFilters[key] !== undefined) mapped[param] = newFilters[key];
+      });
+      updateParam(mapped);
+    },
+    onReset: handleResetFilters,
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-4 sm:pb-6 space-y-6 sm:space-y-8">
       {/* Top Banner: Advertising Promo Carousel */}
@@ -140,28 +162,7 @@ export const FindService = () => {
       <div ref={resultsRef} className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start pt-2">
         {/* Desktop Sidebar Filter */}
         <div className="hidden lg:block space-y-6 sticky top-24">
-          <ServiceFilter
-            categories={categories}
-            selectedCategory={currentCategory}
-            onSelectCategory={(catSlug) => updateParam({ category: catSlug })}
-            filters={{
-              city: currentCity,
-              minRating: currentMinRating,
-              pricingType: currentPricingType,
-              dayOfWeek: currentDayOfWeek,
-              sortBy: currentSort,
-            }}
-            onFilterChange={(newFilters) => {
-              const mapped = {};
-              if (newFilters.city !== undefined) mapped.city = newFilters.city;
-              if (newFilters.minRating !== undefined) mapped.min_rating = newFilters.minRating;
-              if (newFilters.pricingType !== undefined) mapped.pricing_type = newFilters.pricingType;
-              if (newFilters.dayOfWeek !== undefined) mapped.day_of_week = newFilters.dayOfWeek;
-              if (newFilters.sortBy !== undefined) mapped.sort_by = newFilters.sortBy;
-              updateParam(mapped);
-            }}
-            onReset={handleResetFilters}
-          />
+          <ServiceFilter {...filterProps} />
 
           {/* Profession-Specific Tips Component */}
           {currentCategory && (
@@ -172,7 +173,7 @@ export const FindService = () => {
         {/* Results Area */}
         <div className="lg:col-span-3 space-y-6">
           {/* Controls Bar: Results Count + Expandable Search Button */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-100 shadow-sm min-h-[64px]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-100 shadow-xs min-h-[64px]">
             <div className="text-xs text-slate-500 font-medium flex items-center gap-2">
               <span>
                 Showing <span className="font-bold text-slate-900">{providers.length}</span> of{' '}
@@ -207,7 +208,7 @@ export const FindService = () => {
                   }}
                   className={`group relative flex items-center h-10 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isSearchExpanded
-                      ? 'w-64 sm:w-80 md:w-96 bg-white border border-indigo-400 shadow-sm ring-4 ring-indigo-500/10'
+                      ? 'w-64 sm:w-80 md:w-96 bg-white border border-indigo-400 shadow-xs ring-4 ring-indigo-500/10'
                       : 'w-10 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-600 hover:text-indigo-700 cursor-pointer shadow-2xs'
                   }`}
                 >
@@ -220,7 +221,7 @@ export const FindService = () => {
                         setIsSearchExpanded(true);
                       }
                     }}
-                    className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors duration-200 focus:outline-none ${
+                    className={`w-10 h-10 shrink-0 flex items-center justify-center rounded-full transition-colors duration-200 focus:outline-hidden ${
                       isSearchExpanded
                         ? 'text-indigo-600 hover:text-indigo-800'
                         : 'text-indigo-600 group-hover:text-indigo-700 group-hover:scale-105'
@@ -242,7 +243,7 @@ export const FindService = () => {
                       if (e.key === 'Escape') handleClearSearch();
                     }}
                     placeholder="What service do you need?"
-                    className={`w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none border-none p-0 pr-2 transition-opacity duration-200 ${
+                    className={`w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-hidden border-none p-0 pr-2 transition-opacity duration-200 ${
                       isSearchExpanded ? 'opacity-100 delay-100' : 'opacity-0 pointer-events-none'
                     }`}
                   />
@@ -252,7 +253,7 @@ export const FindService = () => {
                     <button
                       type="button"
                       onClick={handleClearSearch}
-                      className="flex-shrink-0 mr-2.5 p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 active:bg-slate-200 transition-all duration-150"
+                      className="shrink-0 mr-2.5 p-1 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100 active:bg-slate-200 transition-all duration-150"
                       title="Clear and close search"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -267,27 +268,10 @@ export const FindService = () => {
           {isMobileFilterOpen && (
             <div className="lg:hidden">
               <ServiceFilter
-                categories={categories}
-                selectedCategory={currentCategory}
+                {...filterProps}
                 onSelectCategory={(catSlug) => {
                   updateParam({ category: catSlug });
                   setIsMobileFilterOpen(false);
-                }}
-                filters={{
-                  city: currentCity,
-                  minRating: currentMinRating,
-                  pricingType: currentPricingType,
-                  dayOfWeek: currentDayOfWeek,
-                  sortBy: currentSort,
-                }}
-                onFilterChange={(newFilters) => {
-                  const mapped = {};
-                  if (newFilters.city !== undefined) mapped.city = newFilters.city;
-                  if (newFilters.minRating !== undefined) mapped.min_rating = newFilters.minRating;
-                  if (newFilters.pricingType !== undefined) mapped.pricing_type = newFilters.pricingType;
-                  if (newFilters.dayOfWeek !== undefined) mapped.day_of_week = newFilters.dayOfWeek;
-                  if (newFilters.sortBy !== undefined) mapped.sort_by = newFilters.sortBy;
-                  updateParam(mapped);
                 }}
                 onReset={() => {
                   handleResetFilters();

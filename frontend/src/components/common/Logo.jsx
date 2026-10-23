@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 
 /**
@@ -12,7 +11,7 @@ export const LogoIcon = ({ className = 'w-10 h-10', variant = 'badge' }) => {
   return (
     <svg
       viewBox="0 0 512 512"
-      className={`${className} flex-shrink-0 transition-transform duration-300`}
+      className={`${className} shrink-0 transition-transform duration-300`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="SewaSathi Logo"
@@ -379,7 +378,7 @@ export const Logo = ({
 
   const content = (
     <div className={`flex items-center gap-2.5 group select-none ${className}`}>
-      <div className="relative transform group-hover:scale-105 group-hover:-rotate-1 transition-all duration-300 drop-shadow-sm">
+      <div className="relative transform group-hover:scale-105 group-hover:-rotate-1 transition-all duration-300 drop-shadow-xs">
         <LogoIcon className={currentSize.icon} variant={variant} />
       </div>
 
@@ -391,7 +390,7 @@ export const Logo = ({
             }`}
           >
             Sewa
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500">
               Sathi
             </span>
           </span>
@@ -411,7 +410,7 @@ export const Logo = ({
 
   if (to) {
     return (
-      <Link to={to} className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl">
+      <Link to={to} className="inline-flex items-center focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl">
         {content}
       </Link>
     );

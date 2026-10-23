@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, Clock, MapPin, Phone, User, Check, X, Play, CheckCircle2, Eye, DollarSign, Image as ImageIcon } from 'lucide-react';
+import { Calendar, MapPin, Phone, Check, X, Play, CheckCircle2, Eye, Image as ImageIcon } from 'lucide-react';
 import { Badge } from '../common/Badge.jsx';
 import { Button } from '../common/Button.jsx';
 import { Modal } from '../common/Modal.jsx';
@@ -38,7 +38,7 @@ export const ProviderBookingCard = ({
   } = booking;
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all space-y-4">
+    <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all space-y-4">
       {/* Top Header: Customer info & status */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -100,7 +100,7 @@ export const ProviderBookingCard = ({
 
       {/* Address */}
       <div className="flex items-start gap-1.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100/80">
-        <MapPin className="w-4 h-4 text-indigo-500 flex-shrink-0 mt-0.5" />
+        <MapPin className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
           <span className="font-bold text-slate-800">{service_address}</span>
           {building_number && (

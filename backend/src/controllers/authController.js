@@ -1,70 +1,35 @@
 import { AuthService } from '../services/authService.js';
 import { sendSuccess, sendCreated } from '../utils/response.js';
+import { wrap } from '../utils/asyncHandler.js';
 
-export const AuthController = {
-  register: async (req, res, next) => {
-    try {
-      const result = await AuthService.register(req.body);
-      return sendCreated(res, result, 'Registration successful! Welcome to SewaSathi.');
-    } catch (error) {
-      next(error);
-    }
+export const AuthController = wrap({
+  register: async (req, res) =>
+    sendCreated(res, await AuthService.register(req.body), 'Registration successful! Welcome to SewaSathi.'),
+
+  login: async (req, res) =>
+    sendSuccess(res, await AuthService.login(req.body), 'Logged in successfully.'),
+
+  getMe: async (req, res) =>
+    sendSuccess(res, await AuthService.getMe(req.user.id), 'User details retrieved.'),
+
+  updatePassword: async (req, res) => {
+    await AuthService.updatePassword(req.user.id, req.body);
+    return sendSuccess(res, null, 'Password changed successfully.');
   },
 
-  login: async (req, res, next) => {
-    try {
-      const result = await AuthService.login(req.body);
-      return sendSuccess(res, result, 'Logged in successfully.');
-    } catch (error) {
-      next(error);
+  checkSession: async (req, res) => {
+    if (!req.user) {
+      return sendSuccess(res, { session_active: false, user: null, message: 'No active session found.' });
     }
+    const { user, provider } = await AuthService.getMe(req.user.id);
+    return sendSuccess(res, {
+      session_active: true,
+      user,
+      provider,
+      expires_in: '24h',
+      session_duration_seconds: 86400,
+    }, 'Active 24-hour session confirmed.');
   },
 
-  getMe: async (req, res, next) => {
-    try {
-      const result = await AuthService.getMe(req.user.id);
-      return sendSuccess(res, result, 'User details retrieved.');
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  updatePassword: async (req, res, next) => {
-    try {
-      await AuthService.updatePassword(req.user.id, req.body);
-      return sendSuccess(res, null, 'Password changed successfully.');
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  checkSession: async (req, res, next) => {
-    try {
-      if (!req.user) {
-        return sendSuccess(res, { session_active: false, user: null, message: 'No active session found.' });
-      }
-      const result = await AuthService.getMe(req.user.id);
-      return sendSuccess(
-        res,
-        {
-          session_active: true,
-          user: result.user,
-          provider: result.provider,
-          expires_in: '24h',
-          session_duration_seconds: 86400,
-        },
-        'Active 24-hour session confirmed.'
-      );
-    } catch (error) {
-      next(error);
-    }
-  },
-
-  logout: async (req, res, next) => {
-    try {
-      return sendSuccess(res, null, 'Logged out successfully.');
-    } catch (error) {
-      next(error);
-    }
-  },
-};
+  logout: (req, res) => sendSuccess(res, null, 'Logged out successfully.'),
+});

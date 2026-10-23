@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useGetCustomerBookingsQuery } from '../redux/api/bookingApi.js';
 import { Badge } from '../components/common/Badge.jsx';
@@ -7,7 +7,7 @@ import { Loader } from '../components/common/Loader.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { Pagination } from '../components/common/Pagination.jsx';
 import { formatCurrency, formatDate, formatTime, formatDateTime } from '../utils/formatters.js';
-import { Calendar, Clock, MapPin, Eye, Star, Wrench, Search, CheckCircle2 } from 'lucide-react';
+import { Calendar, Clock, MapPin, Eye, Star, Search, CheckCircle2 } from 'lucide-react';
 
 export const MyBookings = () => {
   const [activeTab, setActiveTab] = useState('all');
@@ -57,7 +57,7 @@ export const MyBookings = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === tab.key
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-indigo-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
@@ -83,10 +83,10 @@ export const MyBookings = () => {
           {bookings.map((b) => (
             <div
               key={b.id}
-              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
             >
               <div className="flex items-start gap-4 flex-1">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm shrink-0">
                   {b.provider_name ? b.provider_name.charAt(0).toUpperCase() : 'P'}
                 </div>
 

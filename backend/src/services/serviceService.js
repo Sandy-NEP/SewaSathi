@@ -1,4 +1,5 @@
 import { ServiceCategoryModel } from '../models/serviceCategoryModel.js';
+import { httpError } from '../utils/response.js';
 import { ProviderServiceModel } from '../models/providerServiceModel.js';
 import { ProviderModel } from '../models/providerModel.js';
 
@@ -10,9 +11,7 @@ export const ServiceService = {
   getCategoryBySlug: async (slug) => {
     const category = await ServiceCategoryModel.findBySlug(slug);
     if (!category) {
-      const err = new Error('Category not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Category not found.', 404);
     }
     return category;
   },
@@ -30,9 +29,7 @@ export const ServiceService = {
   createService: async (userId, serviceData) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Provider account not found. Please apply to become a provider first.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Provider account not found. Please apply to become a provider first.', 403);
     }
 
     const { category_id, title, description = '', starting_price = 0, pricing_type = 'starting_from', is_active = true } = serviceData;
@@ -40,9 +37,7 @@ export const ServiceService = {
     // Verify category exists
     const category = await ServiceCategoryModel.findById(category_id);
     if (!category) {
-      const err = new Error('Invalid service category.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('Invalid service category.', 400);
     }
 
     return ProviderServiceModel.create({
@@ -59,23 +54,17 @@ export const ServiceService = {
   updateService: async (userId, serviceId, updateData) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Unauthorized.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Unauthorized.', 403);
     }
 
     const service = await ProviderServiceModel.findById(serviceId);
     if (!service) {
-      const err = new Error('Service not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Service not found.', 404);
     }
 
     // Enforce ownership: only the owner of the provider profile can edit this service
     if (service.provider_id !== provider.id) {
-      const err = new Error('You do not have permission to modify this service.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('You do not have permission to modify this service.', 403);
     }
 
     const allowed = ['title', 'description', 'starting_price', 'pricing_type', 'is_active', 'category_id'];
@@ -92,22 +81,16 @@ export const ServiceService = {
   deleteService: async (userId, serviceId) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Unauthorized.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('Unauthorized.', 403);
     }
 
     const service = await ProviderServiceModel.findById(serviceId);
     if (!service) {
-      const err = new Error('Service not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Service not found.', 404);
     }
 
     if (service.provider_id !== provider.id) {
-      const err = new Error('You do not have permission to delete this service.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('You do not have permission to delete this service.', 403);
     }
 
     return ProviderServiceModel.delete(serviceId);

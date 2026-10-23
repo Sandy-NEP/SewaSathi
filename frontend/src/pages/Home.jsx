@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGetCategoriesQuery } from '../redux/api/serviceApi.js';
 import { useSearchProvidersQuery } from '../redux/api/providerApi.js';
@@ -7,26 +6,7 @@ import { SearchBar } from '../components/common/SearchBar.jsx';
 import { ServiceProviderCard } from '../components/customer/ServiceProviderCard.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { Loader } from '../components/common/Loader.jsx';
-import {
-  Wrench,
-  Zap,
-  Hammer,
-  Laptop,
-  Fan,
-  Smartphone,
-  Paintbrush,
-  Camera,
-  GraduationCap,
-  Sparkles,
-  Car,
-  ShieldCheck,
-  CheckCircle2,
-  Clock,
-  ThumbsUp,
-  ArrowRight,
-  Star,
-  Users,
-} from 'lucide-react';
+import { Wrench, Zap, Hammer, Laptop, Fan, Smartphone, Paintbrush, Camera, GraduationCap, Sparkles, Car, ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const CATEGORY_ICONS = {
   Plumber: Wrench,
@@ -41,6 +21,18 @@ const CATEGORY_ICONS = {
   Cleaner: Sparkles,
   Mechanic: Car,
 };
+
+const STEPS = [
+  { number: '01', title: '1. Find Your Professional', description: 'Search by service category, city area, price model, and ratings from completed customer jobs.' },
+  { number: '02', title: '2. Describe & Schedule', description: 'Describe your issue, attach problem photos, select your location, and pick a convenient date & time slot.' },
+  { number: '03', title: '3. Job Done & Honest Review', description: 'The verified pro arrives, completes the work, and you leave a genuine rating to help the community.' },
+];
+
+const TRUST_POINTS = [
+  { title: 'National ID & Trade Certification Vetting', description: 'Government identity and professional certifications are verified.' },
+  { title: 'Zero Fake Reviews', description: 'Reviews are strictly permitted only after a confirmed booking is completed.' },
+  { title: 'Dual Account Architecture', description: 'Any user can hire professionals and offer their own verified skills using one single account.' },
+];
 
 export const Home = () => {
   const navigate = useNavigate();
@@ -65,7 +57,7 @@ export const Home = () => {
   return (
     <div className="space-y-12 sm:space-y-14 pb-16">
       {/* 1. HERO SECTION */}
-      <section className="relative pt-8 sm:pt-10 pb-8 sm:pb-10 overflow-hidden bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 border-b border-slate-100">
+      <section className="relative pt-8 sm:pt-10 pb-8 sm:pb-10 overflow-hidden bg-linear-to-b from-indigo-50/70 via-white to-slate-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto space-y-5">
             {/* Top Tag */}
@@ -76,7 +68,7 @@ export const Home = () => {
 
             {/* Main Headline */}
             <h1 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-[1.1]">
-              Book Trusted Local Experts For <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-indigo-500">Any Job</span>
+              Book Trusted Local Experts For <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-600 to-indigo-500">Any Job</span>
             </h1>
 
             {/* Subhead */}
@@ -136,7 +128,7 @@ export const Home = () => {
                   to={`/find-service?category=${cat.slug}`}
                   className="group bg-white rounded-3xl p-5 border border-slate-100 shadow-card hover:shadow-elevated transition-all duration-300 flex flex-col items-center text-center hover:-translate-y-1"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-sm">
+                  <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-xs">
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
@@ -196,35 +188,15 @@ export const Home = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
-          <div className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-black text-lg border border-indigo-500/30">
-              01
+          {STEPS.map((step) => (
+            <div key={step.number} className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-black text-lg border border-indigo-500/30">
+                {step.number}
+              </div>
+              <h3 className="text-lg font-bold text-white">{step.title}</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">{step.description}</p>
             </div>
-            <h3 className="text-lg font-bold text-white">1. Find Your Professional</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Search by service category, city area, price model, and ratings from completed customer jobs.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-black text-lg border border-indigo-500/30">
-              02
-            </div>
-            <h3 className="text-lg font-bold text-white">2. Describe & Schedule</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Describe your issue, attach problem photos, select your location, and pick a convenient date & time slot.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-4">
-            <div className="w-12 h-12 rounded-xl bg-indigo-600/30 text-indigo-400 flex items-center justify-center font-black text-lg border border-indigo-500/30">
-              03
-            </div>
-            <h3 className="text-lg font-bold text-white">3. Job Done & Honest Review</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              The verified pro arrives, completes the work, and you leave a genuine rating to help the community.
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -246,40 +218,22 @@ export const Home = () => {
             </p>
 
             <div className="space-y-3.5 pt-2">
-              <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
+              {TRUST_POINTS.map((point) => (
+                <div key={point.title} className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">{point.title}</h4>
+                    <p className="text-xs text-slate-500">{point.description}</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">National ID & Trade Certification Vetting</h4>
-                  <p className="text-xs text-slate-500">Government identity and professional certifications are verified.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Zero Fake Reviews</h4>
-                  <p className="text-xs text-slate-500">Reviews are strictly permitted only after a confirmed booking is completed.</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Dual Account Architecture</h4>
-                  <p className="text-xs text-slate-500">Any user can hire professionals and offer their own verified skills using one single account.</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
           {!isUserProvider && (
-            <div className="bg-gradient-to-tr from-indigo-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl space-y-6">
+            <div className="bg-linear-to-tr from-indigo-600 to-indigo-700 rounded-3xl p-8 text-white shadow-2xl space-y-6">
               <h3 className="text-2xl font-black text-white">Join Our Provider Network</h3>
               <p className="text-indigo-100 text-sm leading-relaxed">
                 Are you a skilled electrician, plumber, technician, or tutor? Grow your client base, set your own rates, and receive direct booking requests in your city.

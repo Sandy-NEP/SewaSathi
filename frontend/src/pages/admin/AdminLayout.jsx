@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -35,7 +34,7 @@ export const AdminLayout = () => {
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col lg:flex-row">
       {/* Admin Sidebar - Fixed/Sticky on viewport */}
-      <aside className="w-full lg:w-64 bg-slate-900 text-white flex-shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto p-4 sm:p-6 flex flex-col justify-between z-30 scrollbar-thin scrollbar-thumb-slate-800">
+      <aside className="w-full lg:w-64 bg-slate-900 text-white shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto p-4 sm:p-6 flex flex-col justify-between z-30 scrollbar-thin scrollbar-thumb-slate-800">
         <div className="space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-800">
             <Logo theme="dark" size="sm" subtext="Admin Portal" to="/admin" />
@@ -57,7 +56,7 @@ export const AdminLayout = () => {
                       : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
                 </Link>
               );

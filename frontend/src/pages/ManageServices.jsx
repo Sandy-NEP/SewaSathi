@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   useGetMyServicesQuery,
   useCreateServiceMutation,
@@ -13,7 +13,7 @@ import { Loader } from '../components/common/Loader.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { formatCurrency } from '../utils/formatters.js';
 import { PRICING_TYPES } from '../utils/constants.js';
-import { Plus, Edit2, Trash2, Layers, DollarSign, Check, AlertCircle } from 'lucide-react';
+import { Plus, Edit2, Trash2, Layers } from 'lucide-react';
 
 export const ManageServices = () => {
   const { data: servData, isLoading, refetch } = useGetMyServicesQuery();
@@ -146,7 +146,7 @@ export const ManageServices = () => {
           {services.map((s) => (
             <div
               key={s.id}
-              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all flex flex-col justify-between space-y-4"
+              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all flex flex-col justify-between space-y-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
@@ -218,7 +218,7 @@ export const ManageServices = () => {
             <select
               value={formData.category_id}
               onChange={(e) => setFormData((prev) => ({ ...prev, category_id: e.target.value }))}
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -237,7 +237,7 @@ export const ManageServices = () => {
               value={formData.title}
               onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
               placeholder="e.g., Pipe Leak Inspection & Repair"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               required
             />
           </div>
@@ -251,7 +251,7 @@ export const ManageServices = () => {
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               placeholder="Provide details about what is included in this service."
-              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
@@ -263,7 +263,7 @@ export const ManageServices = () => {
               <select
                 value={formData.pricing_type}
                 onChange={(e) => setFormData((prev) => ({ ...prev, pricing_type: e.target.value }))}
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
               >
                 {PRICING_TYPES.map((pt) => (
                   <option key={pt.value} value={pt.value}>
@@ -282,7 +282,7 @@ export const ManageServices = () => {
                 min="0"
                 value={formData.starting_price}
                 onChange={(e) => setFormData((prev) => ({ ...prev, starting_price: e.target.value }))}
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 required
               />
             </div>

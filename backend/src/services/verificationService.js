@@ -1,4 +1,5 @@
 import { ProviderModel } from '../models/providerModel.js';
+import { httpError } from '../utils/response.js';
 import { ProviderDocumentModel } from '../models/providerDocumentModel.js';
 import { NotificationService } from './notificationService.js';
 import { PROVIDER_STATUS, NOTIFICATION_TYPES } from '../utils/constants.js';
@@ -7,9 +8,7 @@ export const VerificationService = {
   uploadDocument: async (userId, { document_type, file_path }) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Provider profile not found. Please submit your application first.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider profile not found. Please submit your application first.', 404);
     }
 
     return ProviderDocumentModel.create({
@@ -43,9 +42,7 @@ export const VerificationService = {
   approveProvider: async (providerId, adminUserId, adminNote = '') => {
     const provider = await ProviderModel.findById(providerId);
     if (!provider) {
-      const err = new Error('Provider not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider not found.', 404);
     }
 
     const updated = await ProviderModel.update(providerId, {
@@ -94,9 +91,7 @@ export const VerificationService = {
   rejectProvider: async (providerId, adminUserId, adminNote = '') => {
     const provider = await ProviderModel.findById(providerId);
     if (!provider) {
-      const err = new Error('Provider application not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider application not found.', 404);
     }
 
     const note = adminNote && adminNote.trim() ? adminNote.trim() : 'Application did not meet verification criteria.';
@@ -161,9 +156,7 @@ export const VerificationService = {
   suspendProvider: async (providerId, adminUserId, adminNote = 'Account suspended by moderation.') => {
     const provider = await ProviderModel.findById(providerId);
     if (!provider) {
-      const err = new Error('Provider not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider not found.', 404);
     }
 
     const updated = await ProviderModel.update(providerId, {

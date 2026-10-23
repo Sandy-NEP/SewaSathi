@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useCreateReviewMutation } from '../../redux/api/reviewApi.js';
 import { Rating } from '../common/Rating.jsx';
 import { Button } from '../common/Button.jsx';
-import { Star, MessageSquare, AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle } from 'lucide-react';
 
 export const ReviewForm = ({ booking, onSuccess, onCancel }) => {
   const [rating, setRating] = useState(5);
@@ -47,7 +47,7 @@ export const ReviewForm = ({ booking, onSuccess, onCancel }) => {
 
       {formError && (
         <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-2.5 text-rose-700 text-xs">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{formError}</span>
         </div>
       )}
@@ -82,7 +82,7 @@ export const ReviewForm = ({ booking, onSuccess, onCancel }) => {
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder="E.g., Arrived on time, identified the problem quickly and cleaned up afterwards."
-          className="w-full p-3.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 leading-relaxed"
+          className="w-full p-3.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 leading-relaxed"
           maxLength={1000}
         />
         <div className="flex justify-between text-[10px] text-slate-400">

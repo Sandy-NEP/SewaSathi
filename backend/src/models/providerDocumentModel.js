@@ -1,10 +1,10 @@
 import { getSupabase } from '../config/database.js';
+import { documentLabel } from '../utils/constants.js';
 import { v4 as uuidv4 } from 'uuid';
 
 export const ProviderDocumentModel = {
   findByProviderId: async (providerId) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('provider_documents')
       .select('*')
       .eq('provider_id', providerId)
@@ -18,31 +18,20 @@ export const ProviderDocumentModel = {
   },
 
   create: async (docData) => {
-    const supabase = getSupabase();
     const id = uuidv4();
-    const now = new Date().toISOString();
-    const {
-      provider_id,
-      document_type,
-      file_path,
-      document_name = null,
-      verification_status = 'pending',
-      admin_note = null,
-    } = docData;
+    const { provider_id, document_type, file_path, document_name = null, verification_status = 'pending', admin_note = null } = docData;
 
-    const payload = {
-      id,
-      provider_id,
-      document_type,
-      file_path,
-      verification_status,
-      admin_note,
-      created_at: now,
-    };
-
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('provider_documents')
-      .insert(payload)
+      .insert({
+        id,
+        provider_id,
+        document_type,
+        file_path,
+        verification_status,
+        admin_note,
+        created_at: new Date().toISOString(),
+      })
       .select()
       .single();
 
@@ -53,8 +42,7 @@ export const ProviderDocumentModel = {
   },
 
   update: async (id, updateFields) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('provider_documents')
       .update(updateFields)
       .eq('id', id)
@@ -68,17 +56,16 @@ export const ProviderDocumentModel = {
   },
 
   updateVerification: async (id, status, adminNote = null, reviewedBy = null) => {
-    const supabase = getSupabase();
-    const now = new Date().toISOString();
-    const isValidUUID = typeof reviewedBy === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewedBy);
+    const isValidUUID = typeof reviewedBy === 'string' &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewedBy);
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('provider_documents')
       .update({
         verification_status: status,
         admin_note: adminNote,
         reviewed_by: isValidUUID ? reviewedBy : null,
-        reviewed_at: now,
+        reviewed_at: new Date().toISOString(),
       })
       .eq('id', id)
       .select()
@@ -90,13 +77,8 @@ export const ProviderDocumentModel = {
     return data;
   },
 
-  findAllAdmin: async (options) => {
-    return ProviderDocumentModel.findAll(options);
-  },
-
   findAll: async ({ status = '', page = 1, limit = 50 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase
+    let query = getSupabase()
       .from('provider_documents')
       .select(`
         *,
@@ -108,33 +90,21 @@ export const ProviderDocumentModel = {
         )
       `, { count: 'exact' });
 
-    if (status) {
-      query = query.eq('verification_status', status);
-    }
+    if (status) query = query.eq('verification_status', status);
 
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
     const { data, count, error } = await query
       .order('created_at', { ascending: false })
-      .range(from, to);
+      .range(from, from + limit - 1);
 
     if (error) {
       console.error('Error fetching admin documents:', error);
       return { documents: [], total: 0, page, limit, totalPages: 0 };
     }
 
-    const mapped = (data || []).map((d) => ({
+    const documents = (data || []).map((d) => ({
       ...d,
-      document_name: d.document_type === 'nid_front' 
-        ? 'Citizenship / National ID (Front)' 
-        : d.document_type === 'nid_back' 
-        ? 'Citizenship / National ID (Back)' 
-        : d.document_type === 'service_certificate'
-        ? 'Professional / Trade Certificate'
-        : d.document_type === 'experience_certificate'
-        ? 'Experience Certificate'
-        : d.document_type?.replace(/_/g, ' '),
+      document_name: documentLabel(d.document_type),
       provider_name: d.provider_profiles?.users?.full_name || 'Provider',
       provider_email: d.provider_profiles?.users?.email || '',
       provider_phone: d.provider_profiles?.users?.phone || '',
@@ -146,7 +116,7 @@ export const ProviderDocumentModel = {
 
     const total = count || 0;
     return {
-      documents: mapped,
+      documents,
       total,
       page,
       limit,

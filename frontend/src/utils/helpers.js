@@ -5,6 +5,15 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+export const getImageUrl = (path) => {
+  if (!path) return '';
+  const apiBase = import.meta.env.VITE_API_URL || '/api';
+  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/api/')) {
+    return path;
+  }
+  return `${apiBase}/upload/view/${encodeURIComponent(path)}`;
+};
+
 export const getStatusBadgeColor = (status) => {
   switch (status) {
     case 'approved':

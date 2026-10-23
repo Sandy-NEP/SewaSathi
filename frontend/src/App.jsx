@@ -1,7 +1,7 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useCheckSessionQuery, useGetMeQuery } from './redux/api/authApi.js';
-import { useAuth } from './hooks/useAuth.js';
+import { useCheckSessionQuery } from './redux/api/authApi.js';
+
 import { Navbar } from './components/common/Navbar.jsx';
 import { Footer } from './components/common/Footer.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';

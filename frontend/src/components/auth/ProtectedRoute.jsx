@@ -1,7 +1,5 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
-import { Loader } from '../common/Loader.jsx';
 
 export const ProtectedRoute = ({ children }) => {
   const { isAuthenticated } = useAuth();
@@ -11,7 +9,7 @@ export const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return children;
+  return children || <Outlet />;
 };
 
 export const AdminRoute = ({ children }) => {
@@ -21,12 +19,11 @@ export const AdminRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
-
   if (!isAdmin) {
     return <Navigate to="/" replace />;
   }
 
-  return children;
+  return children || <Outlet />;
 };
 
 export const ProviderRoute = ({ children }) => {
@@ -36,13 +33,9 @@ export const ProviderRoute = ({ children }) => {
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
-
   if (!isApprovedProvider) {
-    if (isProvider) {
-      return <Navigate to="/verification-status" replace />;
-    }
-    return <Navigate to="/become-provider" replace />;
+    return <Navigate to={isProvider ? '/verification-status' : '/become-provider'} replace />;
   }
 
-  return children;
+  return children || <Outlet />;
 };

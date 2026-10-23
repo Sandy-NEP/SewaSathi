@@ -1,4 +1,3 @@
-import React from 'react';
 import { CheckCircle2, Clock, Play, Check, XCircle } from 'lucide-react';
 import { cn } from '../../utils/helpers.js';
 
@@ -13,7 +12,7 @@ export const StatusTimeline = ({ status = 'pending', className }) => {
   if (status === 'rejected' || status === 'cancelled') {
     return (
       <div className={cn('p-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-center gap-3', className)}>
-        <XCircle className="w-6 h-6 text-rose-600 flex-shrink-0" />
+        <XCircle className="w-6 h-6 text-rose-600 shrink-0" />
         <div>
           <h4 className="text-sm font-bold text-rose-900 capitalize">Booking {status}</h4>
           <p className="text-xs text-rose-700">This service booking was {status}.</p>
@@ -46,7 +45,7 @@ export const StatusTimeline = ({ status = 'pending', className }) => {
             <div key={step.key} className="relative z-10 flex flex-col items-center">
               <div
                 className={cn(
-                  'w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm border-2',
+                  'w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-xs border-2',
                   stepState === 'completed' && 'bg-emerald-600 text-white border-emerald-600',
                   stepState === 'current' && 'bg-indigo-600 text-white border-indigo-600 ring-4 ring-indigo-100 scale-110',
                   stepState === 'upcoming' && 'bg-white text-slate-400 border-slate-300'

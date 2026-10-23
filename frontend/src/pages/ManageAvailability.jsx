@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   useGetMyAvailabilityQuery,
   useUpdateAvailabilityMutation,
@@ -6,7 +6,7 @@ import {
 import { Button } from '../components/common/Button.jsx';
 import { Loader } from '../components/common/Loader.jsx';
 import { DAYS_OF_WEEK } from '../utils/constants.js';
-import { Calendar, Clock, Check, AlertCircle, Save } from 'lucide-react';
+import { Clock, Check, AlertCircle, Save } from 'lucide-react';
 
 export const ManageAvailability = () => {
   const { data, isLoading, refetch } = useGetMyAvailabilityQuery();
@@ -118,7 +118,7 @@ export const ManageAvailability = () => {
           <Loader size="md" message="Loading your schedule..." />
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-4">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xs space-y-4">
           {schedule.map((item) => {
             const dayMeta = DAYS_OF_WEEK.find((d) => d.value === item.day_of_week);
 
@@ -140,7 +140,7 @@ export const ManageAvailability = () => {
                       onChange={() => handleToggleDay(item.day_of_week)}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
                   </label>
                   <div>
                     <h4 className="text-sm font-bold text-slate-900">{dayMeta.label}</h4>
@@ -161,7 +161,7 @@ export const ManageAvailability = () => {
                         onChange={(e) =>
                           handleTimeChange(item.day_of_week, 'start_time', e.target.value)
                         }
-                        className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none"
+                        className="bg-transparent text-xs font-bold text-slate-800 focus:outline-hidden"
                       />
                     </div>
 
@@ -175,7 +175,7 @@ export const ManageAvailability = () => {
                         onChange={(e) =>
                           handleTimeChange(item.day_of_week, 'end_time', e.target.value)
                         }
-                        className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none"
+                        className="bg-transparent text-xs font-bold text-slate-800 focus:outline-hidden"
                       />
                     </div>
                   </div>

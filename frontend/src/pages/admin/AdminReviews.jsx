@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   useGetAdminReviewsQuery,
   useDeleteAdminReviewMutation,
@@ -8,7 +8,7 @@ import { Button } from '../../components/common/Button.jsx';
 import { Loader } from '../../components/common/Loader.jsx';
 import { Pagination } from '../../components/common/Pagination.jsx';
 import { formatDate } from '../../utils/formatters.js';
-import { Trash2, MessageSquare, Star } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 export const AdminReviews = () => {
   const [page, setPage] = useState(1);
@@ -41,7 +41,7 @@ export const AdminReviews = () => {
       ) : reviews.length === 0 ? (
         <div className="text-center py-12 text-slate-400 text-xs">No reviews submitted yet.</div>
       ) : (
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="divide-y divide-slate-100">
             {reviews.map((r) => (
               <div key={r.id} className="p-6 flex flex-col sm:flex-row items-start justify-between gap-4">

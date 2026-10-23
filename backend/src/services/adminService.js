@@ -1,4 +1,5 @@
 import { AdminModel } from '../models/adminModel.js';
+import { httpError } from '../utils/response.js';
 import { UserModel } from '../models/userModel.js';
 import { ProviderModel } from '../models/providerModel.js';
 import { ProviderDocumentModel } from '../models/providerDocumentModel.js';
@@ -17,15 +18,11 @@ export const AdminService = {
 
   updateUserRole: async (userId, role) => {
     if (!['user', 'admin', 'provider'].includes(role)) {
-      const err = new Error('Invalid user role.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('Invalid user role.', 400);
     }
     const updated = await UserModel.update(userId, { role });
     if (!updated) {
-      const err = new Error('User not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('User not found.', 404);
     }
     const { password: _p, password_hash: _ph, ...safeUser } = updated;
     return safeUser;
@@ -54,9 +51,7 @@ export const AdminService = {
   deleteReview: async (reviewId) => {
     const deleted = await ReviewModel.delete(reviewId);
     if (!deleted) {
-      const err = new Error('Review not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Review not found.', 404);
     }
     return deleted;
   },

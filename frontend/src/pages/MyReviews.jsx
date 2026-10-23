@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useGetMyReviewsQuery } from '../redux/api/reviewApi.js';
 import { Rating } from '../components/common/Rating.jsx';
 import { Loader } from '../components/common/Loader.jsx';
 import { EmptyState } from '../components/common/EmptyState.jsx';
 import { Pagination } from '../components/common/Pagination.jsx';
 import { formatDate } from '../utils/formatters.js';
-import { Star, MessageSquare } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 
 export const MyReviews = () => {
   const [page, setPage] = useState(1);
@@ -38,7 +38,7 @@ export const MyReviews = () => {
           {reviews.map((r) => (
             <div
               key={r.id}
-              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-3"
+              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-3"
             >
               <div className="flex items-start justify-between">
                 <div>

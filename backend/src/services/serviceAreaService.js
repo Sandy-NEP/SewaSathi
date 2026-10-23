@@ -1,4 +1,5 @@
 import { ServiceAreaModel } from '../models/serviceAreaModel.js';
+import { httpError } from '../utils/response.js';
 import { ProviderModel } from '../models/providerModel.js';
 
 export const ServiceAreaService = {
@@ -15,9 +16,7 @@ export const ServiceAreaService = {
   updateServiceAreas: async (userId, areasList) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Provider profile not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider profile not found.', 404);
     }
     return ServiceAreaModel.replaceForProvider(provider.id, areasList);
   },

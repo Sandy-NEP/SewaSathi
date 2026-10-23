@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
 import {
@@ -7,27 +7,30 @@ import {
   useMarkAsReadMutation,
   useMarkAllAsReadMutation,
 } from '../../redux/api/notificationApi.js';
-import {
-  Wrench,
-  Bell,
-  User,
-  LogOut,
-  ShieldCheck,
-  Briefcase,
-  Calendar,
-  Layers,
-  Menu,
-  X,
-  CheckCircle,
-  Clock,
-  Sparkles,
-  ChevronDown,
-  Search,
-  HardHat,
-} from 'lucide-react';
+import { Bell, User, LogOut, ShieldCheck, Briefcase, Calendar, Layers, Menu, X, CheckCircle, Clock, Sparkles, ChevronDown, HardHat } from 'lucide-react';
 import { Button } from './Button.jsx';
 import { Badge } from './Badge.jsx';
 import { Logo } from './Logo.jsx';
+
+const NAV_LINKS = [
+  { to: '/find-service', label: 'Find Services', icon: HardHat },
+  { to: '/about', label: 'About' },
+  { to: '/privacy-policy', label: 'Privacy & Policy' },
+];
+
+const PROVIDER_LINKS = [
+  { to: '/provider-dashboard', label: 'Provider Dashboard', icon: Briefcase },
+  { to: '/provider-bookings', label: 'Manage Booking Requests', icon: Calendar },
+  { to: '/manage-services', label: 'My Services & Pricing', icon: Layers },
+];
+
+const CUSTOMER_LINKS = [
+  { to: '/my-bookings', label: 'My Hired Bookings', icon: Calendar },
+  { to: '/my-reviews', label: 'My Reviews', icon: CheckCircle },
+  { to: '/profile', label: 'Account Profile', icon: User },
+];
+
+const DROPDOWN_LINK = 'flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50';
 
 export const Navbar = () => {
   const { user, isAuthenticated, isAdmin, isApprovedProvider, isProvider, logout } = useAuth();
@@ -101,47 +104,28 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all">
+    <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-xs transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           {/* Brand Logo */}
           <Logo size="md" />
 
-          {/* Desktop Navigation Links - Exactly 3 links */}
+          {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center gap-8">
-            <Link
-              to="/find-service"
-              className={`text-sm font-semibold transition-colors flex items-center gap-1.5 ${
-                location.pathname === '/find-service'
-                  ? 'text-indigo-600 font-bold'
-                  : 'text-slate-600 hover:text-indigo-600'
-              }`}
-            >
-              <HardHat className="w-4 h-4 text-indigo-500" />
-              Find Services
-            </Link>
-
-            <Link
-              to="/about"
-              className={`text-sm font-semibold transition-colors ${
-                location.pathname === '/about'
-                  ? 'text-indigo-600 font-bold'
-                  : 'text-slate-600 hover:text-indigo-600'
-              }`}
-            >
-              About
-            </Link>
-
-            <Link
-              to="/privacy-policy"
-              className={`text-sm font-semibold transition-colors ${
-                location.pathname === '/privacy-policy'
-                  ? 'text-indigo-600 font-bold'
-                  : 'text-slate-600 hover:text-indigo-600'
-              }`}
-            >
-              Privacy & Policy
-            </Link>
+            {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className={`text-sm font-semibold transition-colors ${Icon ? 'flex items-center gap-1.5' : ''} ${
+                  location.pathname === to
+                    ? 'text-indigo-600 font-bold'
+                    : 'text-slate-600 hover:text-indigo-600'
+                }`}
+              >
+                {Icon && <Icon className="w-4 h-4 text-indigo-500" />}
+                {label}
+              </Link>
+            ))}
           </div>
 
           {/* Right Action Icons & Auth */}
@@ -162,7 +146,7 @@ export const Navbar = () => {
                   <button
                     type="button"
                     onClick={handleToggleNotifications}
-                    className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors focus:outline-none"
+                    className="relative p-2.5 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors focus:outline-hidden"
                     aria-label="Notifications"
                   >
                     <Bell className="w-5 h-5" />
@@ -210,7 +194,7 @@ export const Navbar = () => {
                                 !n.is_read ? 'bg-indigo-50/40' : ''
                               }`}
                             >
-                              <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
                                 <Clock className="w-4 h-4" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -233,7 +217,7 @@ export const Navbar = () => {
                   <button
                     type="button"
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                    className="flex items-center gap-2 p-1.5 rounded-full border border-slate-200 hover:border-indigo-400 transition-colors focus:outline-none"
+                    className="flex items-center gap-2 p-1.5 rounded-full border border-slate-200 hover:border-indigo-400 transition-colors focus:outline-hidden"
                   >
                     <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
                       {user?.full_name?.charAt(0)?.toUpperCase() || 'U'}
@@ -274,30 +258,12 @@ export const Navbar = () => {
                           <div className="px-4 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                             Provider Tools
                           </div>
-                          <Link
-                            to="/provider-dashboard"
-                            onClick={() => setIsUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            <Briefcase className="w-4 h-4 text-slate-400" />
-                            Provider Dashboard
-                          </Link>
-                          <Link
-                            to="/provider-bookings"
-                            onClick={() => setIsUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            <Calendar className="w-4 h-4 text-slate-400" />
-                            Manage Booking Requests
-                          </Link>
-                          <Link
-                            to="/manage-services"
-                            onClick={() => setIsUserMenuOpen(false)}
-                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            <Layers className="w-4 h-4 text-slate-400" />
-                            My Services & Pricing
-                          </Link>
+                          {PROVIDER_LINKS.map(({ to, label, icon: Icon }) => (
+                            <Link key={to} to={to} onClick={() => setIsUserMenuOpen(false)} className={DROPDOWN_LINK}>
+                              <Icon className="w-4 h-4 text-slate-400" />
+                              {label}
+                            </Link>
+                          ))}
                         </div>
                       ) : isProvider ? (
                         <div className="py-1 border-b border-slate-100">
@@ -317,30 +283,12 @@ export const Navbar = () => {
                         <div className="px-4 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                           Customer
                         </div>
-                        <Link
-                          to="/my-bookings"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <Calendar className="w-4 h-4 text-slate-400" />
-                          My Hired Bookings
-                        </Link>
-                        <Link
-                          to="/my-reviews"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <CheckCircle className="w-4 h-4 text-slate-400" />
-                          My Reviews
-                        </Link>
-                        <Link
-                          to="/profile"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                        >
-                          <User className="w-4 h-4 text-slate-400" />
-                          Account Profile
-                        </Link>
+                        {CUSTOMER_LINKS.map(({ to, label, icon: Icon }) => (
+                          <Link key={to} to={to} onClick={() => setIsUserMenuOpen(false)} className={DROPDOWN_LINK}>
+                            <Icon className="w-4 h-4 text-slate-400" />
+                            {label}
+                          </Link>
+                        ))}
                       </div>
 
                       {/* Logout */}
@@ -383,7 +331,7 @@ export const Navbar = () => {
               <button
                 type="button"
                 onClick={handleToggleNotifications}
-                className="relative p-2 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors focus:outline-none"
+                className="relative p-2 rounded-xl text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition-colors focus:outline-hidden"
                 aria-label="Notifications"
               >
                 <Bell className="w-5 h-5" />
@@ -398,7 +346,7 @@ export const Navbar = () => {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none"
+              className="p-2 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-hidden"
             >
               {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -409,26 +357,17 @@ export const Navbar = () => {
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
         <div className="md:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-6 space-y-3 shadow-xl">
-          <Link
-            to="/find-service"
-            className="block py-2 text-sm font-bold text-indigo-600 flex items-center gap-2"
-          >
-            <HardHat className="w-4 h-4 text-indigo-500" /> Find Services
-          </Link>
-
-          <Link
-            to="/about"
-            className="block py-2 text-sm font-medium text-slate-700 hover:text-indigo-600"
-          >
-            About
-          </Link>
-
-          <Link
-            to="/privacy-policy"
-            className="block py-2 text-sm font-medium text-slate-700 hover:text-indigo-600"
-          >
-            Privacy & Policy
-          </Link>
+          {NAV_LINKS.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className={Icon
+                ? 'py-2 text-sm font-bold text-indigo-600 flex items-center gap-2'
+                : 'block py-2 text-sm font-medium text-slate-700 hover:text-indigo-600'}
+            >
+              {Icon && <Icon className="w-4 h-4 text-indigo-500" />} {label}
+            </Link>
+          ))}
 
           {isAuthenticated ? (
             <>

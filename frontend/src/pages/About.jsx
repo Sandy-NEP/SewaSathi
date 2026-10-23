@@ -1,29 +1,5 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Wrench,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
-  Users,
-  Award,
-  Clock,
-  MapPin,
-  Star,
-  Zap,
-  ArrowRight,
-  ChevronRight,
-  Lock,
-  HeartHandshake,
-  Check,
-  Layers,
-  Briefcase,
-  Search,
-  Calendar,
-  MessageSquare,
-  ThumbsUp,
-  FileCheck,
-} from 'lucide-react';
+import { Wrench, ShieldCheck, CheckCircle2, Sparkles, Award, Clock, MapPin, Star, ArrowRight, ChevronRight, HeartHandshake, Check, Layers, Search, Calendar, MessageSquare } from 'lucide-react';
 import { Button } from '../components/common/Button.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -151,10 +127,16 @@ export const About = () => {
     },
   ];
 
+  const assurances = [
+    'Government NID & identity validation on all approved providers',
+    'Real reviews linked strictly to verified completed job IDs',
+    'Transparent starting rates with detailed estimate breakdowns',
+  ];
+
   return (
     <div className="space-y-12 sm:space-y-16 pb-6 sm:pb-8">
       {/* 1. HERO SECTION */}
-      <section className="relative pt-16 pb-20 overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-100">
+      <section className="relative pt-16 pb-20 overflow-hidden bg-linear-to-b from-indigo-50/80 via-white to-slate-50 border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100/90 text-indigo-800 text-xs font-extrabold shadow-2xs">
@@ -164,7 +146,7 @@ export const About = () => {
 
             <h1 className="text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-[1.15]">
               Connecting Homes With <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-600 via-indigo-500 to-indigo-700">
                 Verified Local Craftsmen
               </span>
             </h1>
@@ -230,29 +212,19 @@ export const About = () => {
             </p>
 
             <div className="pt-2 space-y-3">
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-800">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                  <Check className="w-3.5 h-3.5" />
+              {assurances.map((item) => (
+                <div key={item} className="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-800">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Check className="w-3.5 h-3.5" />
+                  </div>
+                  <span>{item}</span>
                 </div>
-                <span>Government NID & identity validation on all approved providers</span>
-              </div>
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-800">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                  <Check className="w-3.5 h-3.5" />
-                </div>
-                <span>Real reviews linked strictly to verified completed job IDs</span>
-              </div>
-              <div className="flex items-center gap-3 text-xs sm:text-sm font-bold text-slate-800">
-                <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                  <Check className="w-3.5 h-3.5" />
-                </div>
-                <span>Transparent starting rates with detailed estimate breakdowns</span>
-              </div>
+              ))}
             </div>
           </div>
 
           <div className="relative">
-            <div className="rounded-3xl bg-gradient-to-tr from-indigo-900 via-slate-900 to-indigo-950 p-8 sm:p-10 text-white shadow-2xl space-y-6">
+            <div className="rounded-3xl bg-linear-to-tr from-indigo-900 via-slate-900 to-indigo-950 p-8 sm:p-10 text-white shadow-2xl space-y-6">
               <div className="flex items-center justify-between border-b border-white/10 pb-5">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center font-bold">
@@ -396,7 +368,7 @@ export const About = () => {
                 key={idx}
                 className="p-6 rounded-3xl bg-white border border-slate-100 shadow-lg shadow-slate-100/50 space-y-4 hover:-translate-y-1 transition-transform"
               >
-                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${val.color} text-white flex items-center justify-center shadow-md`}>
+                <div className={`w-12 h-12 rounded-2xl bg-linear-to-tr ${val.color} text-white flex items-center justify-center shadow-md`}>
                   <Icon className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">{val.title}</h3>
@@ -411,7 +383,7 @@ export const About = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Customer CTA */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-indigo-600 to-indigo-800 text-white shadow-xl flex flex-col justify-between space-y-6">
+          <div className="p-8 sm:p-10 rounded-3xl bg-linear-to-br from-indigo-600 to-indigo-800 text-white shadow-xl flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center">
                 <Search className="w-5 h-5" />
@@ -429,7 +401,7 @@ export const About = () => {
           </div>
 
           {/* Provider CTA */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-xl flex flex-col justify-between space-y-6">
+          <div className="p-8 sm:p-10 rounded-3xl bg-linear-to-br from-slate-900 to-slate-800 text-white shadow-xl flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-indigo-400" />

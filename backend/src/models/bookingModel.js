@@ -1,10 +1,51 @@
 import { getSupabase } from '../config/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
+const mapBooking = (b) => {
+  const review = Array.isArray(b.reviews) ? b.reviews[0] : b.reviews;
+  return {
+    ...b,
+    customer_name: b.customer?.full_name,
+    customer_email: b.customer?.email,
+    customer_phone: b.customer?.phone,
+    customer_image: b.customer?.profile_image_path,
+    provider_name: b.provider_profiles?.users?.full_name,
+    provider_email: b.provider_profiles?.users?.email,
+    provider_phone: b.provider_profiles?.users?.phone,
+    provider_image: b.provider_profiles?.users?.profile_image_path,
+    service_title: b.provider_services?.title,
+    category_name: b.provider_services?.service_categories?.name,
+    ...(b.booking_attachments ? { attachments: b.booking_attachments } : {}),
+    review_id: review?.id,
+    review_rating: review?.rating,
+    review_comment: review?.comment,
+  };
+};
+
+const paginate = async (query, page, limit) => {
+  const from = (page - 1) * limit;
+  const { data, count, error } = await query
+    .order('created_at', { ascending: false })
+    .range(from, from + limit - 1);
+
+  if (error) {
+    console.error('Error fetching bookings from Supabase:', error);
+    return { bookings: [], total: 0, page, limit, totalPages: 0 };
+  }
+
+  const total = count || 0;
+  return {
+    bookings: (data || []).map(mapBooking),
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit) || 1,
+  };
+};
+
 export const BookingModel = {
   findById: async (id) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('bookings')
       .select(`
         *,
@@ -23,27 +64,7 @@ export const BookingModel = {
     if (error && error.code !== 'PGRST116') {
       console.error('Error fetching booking by ID:', error);
     }
-    if (!data) return null;
-
-    const review = Array.isArray(data.reviews) ? data.reviews[0] : data.reviews;
-
-    return {
-      ...data,
-      customer_name: data.customer?.full_name,
-      customer_email: data.customer?.email,
-      customer_phone: data.customer?.phone,
-      customer_image: data.customer?.profile_image_path,
-      provider_name: data.provider_profiles?.users?.full_name,
-      provider_email: data.provider_profiles?.users?.email,
-      provider_phone: data.provider_profiles?.users?.phone,
-      provider_image: data.provider_profiles?.users?.profile_image_path,
-      service_title: data.provider_services?.title,
-      category_name: data.provider_services?.service_categories?.name,
-      attachments: data.booking_attachments || [],
-      review_id: review?.id,
-      review_rating: review?.rating,
-      review_comment: review?.comment,
-    };
+    return data ? mapBooking(data) : null;
   },
 
   create: async (bookingData) => {
@@ -117,17 +138,15 @@ export const BookingModel = {
       throw new Error(`Failed to create booking: ${error.message}`);
     }
 
-    // Insert attachments if provided
-    if (attachments && attachments.length > 0) {
+    if (attachments?.length > 0) {
       try {
-        const attachRows = attachments.map((att) => ({
+        await supabase.from('booking_attachments').insert(attachments.map((att) => ({
           id: uuidv4(),
           booking_id: id,
           file_path: typeof att === 'string' ? att : att.file_path,
           file_type: typeof att === 'object' ? att.file_type || 'image/jpeg' : 'image/jpeg',
           created_at: now,
-        }));
-        await supabase.from('booking_attachments').insert(attachRows);
+        })));
       } catch (attErr) {
         console.warn('Could not insert booking attachments:', attErr.message);
       }
@@ -137,14 +156,13 @@ export const BookingModel = {
   },
 
   update: async (id, updateFields = {}) => {
-    const supabase = getSupabase();
     const now = new Date().toISOString();
     const payload = { ...updateFields, updated_at: now };
     if (payload.status === 'completed' && !payload.completed_at) {
       payload.completed_at = now;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('bookings')
       .update(payload)
       .eq('id', id)
@@ -162,26 +180,23 @@ export const BookingModel = {
   },
 
   findActiveByCustomerAndProvider: async (customerId, providerId) => {
-    const supabase = getSupabase();
-    const activeStatuses = ['pending', 'accepted', 'in_progress'];
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('bookings')
       .select('id, status, scheduled_date, scheduled_start')
       .eq('customer_id', customerId)
       .eq('provider_id', providerId)
-      .in('status', activeStatuses)
+      .in('status', ['pending', 'accepted', 'in_progress'])
       .order('created_at', { ascending: false })
       .limit(1);
 
     if (error && error.code !== 'PGRST116') {
       console.error('Error checking active booking in Supabase:', error);
     }
-    return (data && data.length > 0) ? data[0] : null;
+    return data?.[0] || null;
   },
 
   findByCustomerId: async (customerId, { status = '', page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase
+    let query = getSupabase()
       .from('bookings')
       .select(`
         *,
@@ -194,52 +209,15 @@ export const BookingModel = {
       .eq('customer_id', customerId);
 
     if (status) {
-      if (status === 'active') {
-        query = query.in('status', ['pending', 'accepted', 'in_progress']);
-      } else {
-        query = query.eq('status', status);
-      }
+      query = status === 'active'
+        ? query.in('status', ['pending', 'accepted', 'in_progress'])
+        : query.eq('status', status);
     }
-
-    const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, count, error } = await query
-      .order('created_at', { ascending: false })
-      .range(from, to);
-
-    if (error) {
-      console.error('Error fetching customer bookings from Supabase:', error);
-      return { bookings: [], total: 0, page, limit, totalPages: 0 };
-    }
-
-    const mapped = (data || []).map((b) => {
-      const review = Array.isArray(b.reviews) ? b.reviews[0] : b.reviews;
-      return {
-        ...b,
-        provider_name: b.provider_profiles?.users?.full_name,
-        provider_phone: b.provider_profiles?.users?.phone,
-        provider_image: b.provider_profiles?.users?.profile_image_path,
-        service_title: b.provider_services?.title,
-        category_name: b.provider_services?.service_categories?.name,
-        review_id: review?.id,
-        review_rating: review?.rating,
-      };
-    });
-
-    const total = count || 0;
-    return {
-      bookings: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    return paginate(query, page, limit);
   },
 
   findByProviderId: async (providerId, { status = '', page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase
+    let query = getSupabase()
       .from('bookings')
       .select(`
         *,
@@ -249,50 +227,12 @@ export const BookingModel = {
       `, { count: 'exact' })
       .eq('provider_id', providerId);
 
-    if (status) {
-      query = query.eq('status', status);
-    }
-
-    const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, count, error } = await query
-      .order('created_at', { ascending: false })
-      .range(from, to);
-
-    if (error) {
-      console.error('Error fetching provider bookings from Supabase:', error);
-      return { bookings: [], total: 0, page, limit, totalPages: 0 };
-    }
-
-    const mapped = (data || []).map((b) => ({
-      ...b,
-      customer_name: b.customer?.full_name,
-      customer_email: b.customer?.email,
-      customer_phone: b.customer?.phone,
-      customer_image: b.customer?.profile_image_path,
-      service_title: b.provider_services?.title,
-      category_name: b.provider_services?.service_categories?.name,
-      attachments: b.booking_attachments || [],
-    }));
-
-    const total = count || 0;
-    return {
-      bookings: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
-  },
-
-  findAllAdmin: async (options) => {
-    return BookingModel.findAll(options);
+    if (status) query = query.eq('status', status);
+    return paginate(query, page, limit);
   },
 
   findAll: async ({ status = '', page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase
+    let query = getSupabase()
       .from('bookings')
       .select(`
         *,
@@ -301,37 +241,7 @@ export const BookingModel = {
         provider_services(title, service_categories(name))
       `, { count: 'exact' });
 
-    if (status) {
-      query = query.eq('status', status);
-    }
-
-    const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, count, error } = await query
-      .order('created_at', { ascending: false })
-      .range(from, to);
-
-    if (error) {
-      console.error('Error fetching all bookings from Supabase:', error);
-      return { bookings: [], total: 0, page, limit, totalPages: 0 };
-    }
-
-    const mapped = (data || []).map((b) => ({
-      ...b,
-      customer_name: b.customer?.full_name,
-      provider_name: b.provider_profiles?.users?.full_name,
-      service_title: b.provider_services?.title,
-      category_name: b.provider_services?.service_categories?.name,
-    }));
-
-    const total = count || 0;
-    return {
-      bookings: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    if (status) query = query.eq('status', status);
+    return paginate(query, page, limit);
   },
 };

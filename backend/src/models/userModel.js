@@ -1,62 +1,25 @@
 import { getSupabase } from '../config/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
+const findOne = async (column, value, { ilike = false } = {}) => {
+  if (!value) return null;
+  const query = getSupabase().from('users').select('*');
+  const { data, error } = await (ilike
+    ? query.ilike(column, value.trim().toLowerCase())
+    : query.eq(column, value)
+  ).single();
+
+  if (error) {
+    if (error.code === 'PGRST116') return null;
+    throw new Error(`Database error fetching user by ${column}: ${error.message}`);
+  }
+  return data || null;
+};
+
 export const UserModel = {
-  findById: async (id) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        return null;
-      }
-      throw new Error(`Database error fetching user by ID: ${error.message}`);
-    }
-    return data || null;
-  },
-
-  findByEmail: async (email) => {
-    if (!email) return null;
-    const cleanEmail = email.trim().toLowerCase();
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .ilike('email', cleanEmail)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        return null;
-      }
-      throw new Error(`Database error fetching user: ${error.message}`);
-    }
-    return data || null;
-  },
-
-  findByPhone: async (phone) => {
-    if (!phone) return null;
-    const cleanPhone = phone.trim();
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('phone', cleanPhone)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') {
-        return null;
-      }
-      throw new Error(`Database error fetching user by phone: ${error.message}`);
-    }
-    return data || null;
-  },
-
+  findById: (id) => findOne('id', id),
+  findByEmail: (email) => findOne('email', email, { ilike: true }),
+  findByPhone: (phone) => findOne('phone', phone?.trim?.() ?? phone),
 
   create: async (userData) => {
     const supabase = getSupabase();
@@ -77,26 +40,24 @@ export const UserModel = {
       district = null,
     } = userData;
 
-    const payload = {
-      id,
-      auth_user_id,
-      role,
-      full_name,
-      email,
-      password: password || password_hash,
-      phone,
-      profile_image_path,
-      address,
-      building_number,
-      city,
-      district,
-      created_at: now,
-      updated_at: now,
-    };
-
     const { data, error } = await supabase
       .from('users')
-      .insert(payload)
+      .insert({
+        id,
+        auth_user_id,
+        role,
+        full_name,
+        email,
+        password: password || password_hash,
+        phone,
+        profile_image_path,
+        address,
+        building_number,
+        city,
+        district,
+        created_at: now,
+        updated_at: now,
+      })
       .select()
       .single();
 
@@ -138,23 +99,19 @@ export const UserModel = {
   },
 
   findAll: async ({ search = '', role = '', page = 1, limit = 20 } = {}) => {
-    const supabase = getSupabase();
-    let query = supabase.from('users').select('*', { count: 'exact' });
+    let query = getSupabase().from('users').select('*', { count: 'exact' });
 
     if (search) {
       query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%`);
     }
-
     if (role) {
       query = query.eq('role', role);
     }
 
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
     const { data, count, error } = await query
       .order('created_at', { ascending: false })
-      .range(from, to);
+      .range(from, from + limit - 1);
 
     if (error) {
       throw new Error(`Failed to list users from Supabase: ${error.message}`);

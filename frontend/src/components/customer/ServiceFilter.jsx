@@ -1,6 +1,5 @@
-import React from 'react';
-import { Filter, Star, RefreshCw, MapPin, DollarSign, Calendar } from 'lucide-react';
-import { Button } from '../common/Button.jsx';
+import { Filter, Star, RefreshCw, MapPin } from 'lucide-react';
+
 import { DAYS_OF_WEEK, PRICING_TYPES } from '../../utils/constants.js';
 
 export const ServiceFilter = ({
@@ -13,7 +12,7 @@ export const ServiceFilter = ({
   className,
 }) => {
   return (
-    <div className={`bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-6 ${className}`}>
+    <div className={`bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-6 ${className}`}>
       <div className="flex items-center justify-between pb-4 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-indigo-600" />
@@ -75,7 +74,7 @@ export const ServiceFilter = ({
         <select
           value={filters.sortBy || 'rating'}
           onChange={(e) => onFilterChange({ sortBy: e.target.value })}
-          className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white text-slate-800"
+          className="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white text-slate-800"
         >
           <option value="rating">Top Rated ⭐</option>
           <option value="jobs">Most Completed Jobs 🔨</option>
@@ -97,7 +96,7 @@ export const ServiceFilter = ({
             value={filters.city || ''}
             onChange={(e) => onFilterChange({ city: e.target.value })}
             placeholder="e.g. Kathmandu, Lalitpur"
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           />
         </div>
       </div>
@@ -115,7 +114,7 @@ export const ServiceFilter = ({
               onClick={() => onFilterChange({ minRating: r })}
               className={`py-1.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 border transition-colors ${
                 Number(filters.minRating) === r
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
@@ -140,7 +139,7 @@ export const ServiceFilter = ({
         <select
           value={filters.dayOfWeek !== undefined ? filters.dayOfWeek : ''}
           onChange={(e) => onFilterChange({ dayOfWeek: e.target.value })}
-          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white"
         >
           <option value="">Any Day</option>
           {DAYS_OF_WEEK.map((d) => (
@@ -159,7 +158,7 @@ export const ServiceFilter = ({
         <select
           value={filters.pricingType || ''}
           onChange={(e) => onFilterChange({ pricingType: e.target.value })}
-          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 bg-white"
         >
           <option value="">All Pricing Types</option>
           {PRICING_TYPES.map((pt) => (

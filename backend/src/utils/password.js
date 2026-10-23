@@ -1,22 +1,11 @@
 import bcrypt from 'bcryptjs';
 
-export const hashPassword = async (plainPassword) => {
-  return plainPassword;
-};
+export const hashPassword = (plainPassword) => bcrypt.hash(plainPassword, 10);
 
-export const comparePassword = async (plainPassword, storedPassword) => {
-  if (!plainPassword || !storedPassword) return false;
-  if (
-    typeof storedPassword === 'string' &&
-    (storedPassword.startsWith('$2a$') || storedPassword.startsWith('$2b$') || storedPassword.startsWith('$2y$'))
-  ) {
-    try {
-      const match = await bcrypt.compare(plainPassword, storedPassword);
-      if (match) return true;
-    } catch (e) {
-      // fallback
-    }
-  }
-  return plainPassword === storedPassword;
+// Compares bcrypt hashes, while still accepting legacy plaintext rows.
+export const comparePassword = (plainPassword, storedPassword) => {
+  if (!plainPassword || !storedPassword) return Promise.resolve(false);
+  return /^\$2[aby]\$/.test(storedPassword)
+    ? bcrypt.compare(plainPassword, storedPassword).catch(() => false)
+    : Promise.resolve(plainPassword === storedPassword);
 };
-

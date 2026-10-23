@@ -1,6 +1,65 @@
 import { getSupabase } from '../config/database.js';
 import { v4 as uuidv4 } from 'uuid';
 
+const PROVIDER_SELECT = `
+  *,
+  users (
+    full_name,
+    email,
+    phone,
+    profile_image_path,
+    city,
+    district,
+    address
+  )
+`;
+
+const mapProvider = (data, completedJobs = data.completed_jobs || 0) => ({
+  ...data,
+  completed_jobs: completedJobs,
+  full_name: data.users?.full_name,
+  email: data.users?.email,
+  phone: data.users?.phone,
+  profile_image_path: data.users?.profile_image_path,
+  user_city: data.users?.city,
+  user_district: data.users?.district,
+  user_address: data.users?.address,
+});
+
+const findBy = async (column, value) => {
+  const supabase = getSupabase();
+  const { data, error } = await supabase
+    .from('provider_profiles')
+    .select(PROVIDER_SELECT)
+    .eq(column, value)
+    .single();
+
+  if (error && error.code !== 'PGRST116') {
+    console.error(`Error fetching provider by ${column}:`, error);
+  }
+  if (!data) return null;
+
+  let completedJobs = data.completed_jobs || 0;
+  try {
+    const { count } = await supabase
+      .from('bookings')
+      .select('*', { count: 'exact', head: true })
+      .eq('provider_id', data.id)
+      .eq('status', 'completed');
+
+    if (typeof count === 'number') {
+      completedJobs = count;
+      if (completedJobs !== data.completed_jobs) {
+        ProviderModel.syncCompletedJobs(data.id).catch(() => {});
+      }
+    }
+  } catch {
+    // Fallback to the stored completed_jobs value.
+  }
+
+  return mapProvider(data, completedJobs);
+};
+
 export const ProviderModel = {
   syncCompletedJobs: async (providerId) => {
     if (!providerId) return 0;
@@ -25,118 +84,8 @@ export const ProviderModel = {
     }
   },
 
-  findById: async (id) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('provider_profiles')
-      .select(`
-        *,
-        users (
-          full_name,
-          email,
-          phone,
-          profile_image_path,
-          city,
-          district,
-          address
-        )
-      `)
-      .eq('id', id)
-      .single();
-
-    if (error && error.code !== 'PGRST116') {
-      console.error('Error fetching provider by ID:', error);
-    }
-    if (!data) return null;
-
-    // Real-time completed jobs count from bookings table
-    let realCompleted = data.completed_jobs || 0;
-    try {
-      const { count } = await supabase
-        .from('bookings')
-        .select('*', { count: 'exact', head: true })
-        .eq('provider_id', id)
-        .eq('status', 'completed');
-
-      if (typeof count === 'number') {
-        realCompleted = count;
-        if (realCompleted !== data.completed_jobs) {
-          ProviderModel.syncCompletedJobs(id).catch(() => {});
-        }
-      }
-    } catch (e) {
-      // Fallback to data.completed_jobs
-    }
-
-    // Flatten user attributes
-    return {
-      ...data,
-      completed_jobs: realCompleted,
-      full_name: data.users?.full_name,
-      email: data.users?.email,
-      phone: data.users?.phone,
-      profile_image_path: data.users?.profile_image_path,
-      user_city: data.users?.city,
-      user_district: data.users?.district,
-      user_address: data.users?.address,
-    };
-  },
-
-  findByUserId: async (userId) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('provider_profiles')
-      .select(`
-        *,
-        users (
-          full_name,
-          email,
-          phone,
-          profile_image_path,
-          city,
-          district,
-          address
-        )
-      `)
-      .eq('user_id', userId)
-      .single();
-
-    if (error && error.code !== 'PGRST116') {
-      console.error('Error fetching provider by User ID:', error);
-    }
-    if (!data) return null;
-
-    // Real-time completed jobs count from bookings table
-    let realCompleted = data.completed_jobs || 0;
-    try {
-      const { count } = await supabase
-        .from('bookings')
-        .select('*', { count: 'exact', head: true })
-        .eq('provider_id', data.id)
-        .eq('status', 'completed');
-
-      if (typeof count === 'number') {
-        realCompleted = count;
-        if (realCompleted !== data.completed_jobs) {
-          ProviderModel.syncCompletedJobs(data.id).catch(() => {});
-        }
-      }
-    } catch (e) {
-      // Fallback to data.completed_jobs
-    }
-
-    return {
-      ...data,
-      completed_jobs: realCompleted,
-      full_name: data.users?.full_name,
-      email: data.users?.email,
-      phone: data.users?.phone,
-      profile_image_path: data.users?.profile_image_path,
-      user_city: data.users?.city,
-      user_district: data.users?.district,
-      user_address: data.users?.address,
-    };
-  },
+  findById: (id) => findBy('id', id),
+  findByUserId: (userId) => findBy('user_id', userId),
 
   create: async (providerData) => {
     const supabase = getSupabase();
@@ -220,13 +169,9 @@ export const ProviderModel = {
 
   search: async ({
     category_slug = '',
-    category_id = '',
     search = '',
     city = '',
-    district = '',
     min_rating = 0,
-    pricing_type = '',
-    day_of_week = undefined,
     sort_by = 'rating',
     page = 1,
     limit = 20,
@@ -260,45 +205,23 @@ export const ProviderModel = {
         )
       `, { count: 'exact' });
 
-    if (status) {
-      query = query.eq('verification_status', status);
-    }
-
-    if (exclude_user_id) {
-      query = query.neq('user_id', exclude_user_id);
-    }
-
-    if (min_rating) {
-      query = query.gte('average_rating', min_rating);
-    }
-
-    if (search) {
-      query = query.or(`users.full_name.ilike.%${search}%,bio.ilike.%${search}%`);
-    }
-
-    if (city) {
-      query = query.ilike('users.city', `%${city}%`);
-    }
-
-    if (sort_by === 'jobs') {
-      query = query.order('completed_jobs', { ascending: false });
-    } else {
-      query = query.order('average_rating', { ascending: false });
-    }
+    if (status) query = query.eq('verification_status', status);
+    if (exclude_user_id) query = query.neq('user_id', exclude_user_id);
+    if (min_rating) query = query.gte('average_rating', min_rating);
+    if (search) query = query.or(`users.full_name.ilike.%${search}%,bio.ilike.%${search}%`);
+    if (city) query = query.ilike('users.city', `%${city}%`);
+    query = query.order(sort_by === 'jobs' ? 'completed_jobs' : 'average_rating', { ascending: false });
 
     const from = (page - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, count, error } = await query.range(from, to);
+    const { data, count, error } = await query.range(from, from + limit - 1);
 
     if (error) {
       console.error('Error searching providers in Supabase:', error);
       return { providers: [], total: 0, page, limit, totalPages: 0 };
     }
 
-    // Batch query real-time completed jobs for all returned providers
     const providerIds = (data || []).map((p) => p.id);
-    let countsMap = {};
+    const countsMap = {};
     if (providerIds.length > 0) {
       try {
         const { data: completedRows } = await supabase
@@ -315,61 +238,37 @@ export const ProviderModel = {
       }
     }
 
-    let mapped = (data || []).map((p) => ({
-      ...p,
-      completed_jobs: countsMap[p.id] !== undefined ? countsMap[p.id] : (p.completed_jobs || 0),
-      full_name: p.users?.full_name,
-      email: p.users?.email,
-      phone: p.users?.phone,
-      profile_image_path: p.users?.profile_image_path,
-      user_city: p.users?.city,
-      user_district: p.users?.district,
-      user_address: p.users?.address,
-      services: p.provider_services || [],
-      min_starting_price: p.provider_services && p.provider_services.length > 0
-        ? Math.min(...p.provider_services.map((s) => s.starting_price || 0))
-        : 450,
-    }));
+    let providers = (data || []).map((p) => {
+      const counted = countsMap[p.id] ?? (p.completed_jobs || 0);
+      const services = p.provider_services || [];
+      return {
+        ...mapProvider(p, counted),
+        services,
+        min_starting_price: services.length > 0
+          ? Math.min(...services.map((s) => s.starting_price || 0))
+          : 450,
+      };
+    });
 
-    // Filter by category_slug in memory if requested
     if (category_slug) {
-      mapped = mapped.filter((p) =>
+      providers = providers.filter((p) =>
         p.services.some((s) => s.service_categories?.slug === category_slug)
       );
     }
 
-    const total = count || mapped.length;
-    return {
-      providers: mapped,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
-    };
+    const total = count || providers.length;
+    return { providers, total, page, limit, totalPages: Math.ceil(total / limit) || 1 };
   },
 
   delete: async (id) => {
     const supabase = getSupabase();
-    // Explicitly delete child relations
-    try {
-      await supabase.from('provider_documents').delete().eq('provider_id', id);
-    } catch (e) {
-      console.warn('Documents delete fallback:', e.message);
-    }
-    try {
-      await supabase.from('provider_services').delete().eq('provider_id', id);
-    } catch (e) {
-      console.warn('Services delete fallback:', e.message);
-    }
-    try {
-      await supabase.from('service_areas').delete().eq('provider_id', id);
-    } catch (e) {
-      console.warn('Areas delete fallback:', e.message);
-    }
-    try {
-      await supabase.from('provider_availability').delete().eq('provider_id', id);
-    } catch (e) {
-      console.warn('Availability delete fallback:', e.message);
+
+    for (const table of ['provider_documents', 'provider_services', 'service_areas', 'provider_availability']) {
+      try {
+        await supabase.from(table).delete().eq('provider_id', id);
+      } catch (e) {
+        console.warn(`${table} delete fallback:`, e.message);
+      }
     }
 
     const { data, error } = await supabase
@@ -388,9 +287,6 @@ export const ProviderModel = {
 
   deleteByUserId: async (userId) => {
     const provider = await ProviderModel.findByUserId(userId);
-    if (provider && provider.id) {
-      return ProviderModel.delete(provider.id);
-    }
-    return true;
+    return provider?.id ? ProviderModel.delete(provider.id) : true;
   },
 };

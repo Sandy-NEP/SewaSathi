@@ -1,4 +1,3 @@
-import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '../../utils/helpers.js';
 
@@ -18,7 +17,7 @@ export const Loader = ({ size = 'md', message = 'Loading...', fullPage = false, 
 
   if (fullPage) {
     return (
-      <div className="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 flex items-center justify-center">
+      <div className="fixed inset-0 bg-white/80 backdrop-blur-xs z-50 flex items-center justify-center">
         {content}
       </div>
     );

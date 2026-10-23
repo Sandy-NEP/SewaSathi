@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   useGetMyServiceAreasQuery,
   useUpdateServiceAreasMutation,
 } from '../redux/api/providerApi.js';
 import { Button } from '../components/common/Button.jsx';
 import { Loader } from '../components/common/Loader.jsx';
-import { MapPin, Plus, Trash2, Check, AlertCircle, Save } from 'lucide-react';
+import { Plus, Trash2, Check, AlertCircle, Save } from 'lucide-react';
 
 export const ManageServiceArea = () => {
   const { data, isLoading, refetch } = useGetMyServiceAreasQuery();
@@ -100,7 +100,7 @@ export const ManageServiceArea = () => {
           <Loader size="md" message="Loading your service areas..." />
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-4">
+        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xs space-y-4">
           {areas.length === 0 ? (
             <div className="text-center py-8 text-xs text-slate-400">
               No custom areas added. Click "Add Area" above to specify coverage locations.
@@ -119,7 +119,7 @@ export const ManageServiceArea = () => {
                       value={item.city}
                       onChange={(e) => handleChange(idx, 'city', e.target.value)}
                       placeholder="e.g. Kathmandu"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
                       required
                     />
                   </div>
@@ -133,7 +133,7 @@ export const ManageServiceArea = () => {
                       value={item.area_name || ''}
                       onChange={(e) => handleChange(idx, 'area_name', e.target.value)}
                       placeholder="e.g. Baneshwor, Thamel"
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
                     />
                   </div>
 
@@ -147,7 +147,7 @@ export const ManageServiceArea = () => {
                       max="100"
                       value={item.radius_km || 10}
                       onChange={(e) => handleChange(idx, 'radius_km', parseInt(e.target.value, 10))}
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
                     />
                   </div>
                 </div>

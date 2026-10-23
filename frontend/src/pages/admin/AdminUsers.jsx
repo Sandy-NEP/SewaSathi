@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   useGetAdminUsersQuery,
   useUpdateUserRoleMutation,
 } from '../../redux/api/adminApi.js';
 import { Badge } from '../../components/common/Badge.jsx';
-import { Button } from '../../components/common/Button.jsx';
+
 import { Loader } from '../../components/common/Loader.jsx';
 import { Pagination } from '../../components/common/Pagination.jsx';
 import { formatDate } from '../../utils/formatters.js';
-import { Users, Search, ShieldCheck, UserCheck } from 'lucide-react';
+import { Search } from 'lucide-react';
 
 export const AdminUsers = () => {
   const [search, setSearch] = useState('');
@@ -47,7 +47,7 @@ export const AdminUsers = () => {
         </p>
       </div>
 
-      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -58,7 +58,7 @@ export const AdminUsers = () => {
               setPage(1);
             }}
             placeholder="Search by name or email..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
       </div>
@@ -68,7 +68,7 @@ export const AdminUsers = () => {
           <Loader size="md" message="Loading user directory..." />
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
@@ -115,7 +115,7 @@ export const AdminUsers = () => {
                       <select
                         value={u.role || 'user'}
                         onChange={(e) => handleRoleChange(u, e.target.value)}
-                        className="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 cursor-pointer shadow-2xs"
+                        className="text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 cursor-pointer shadow-2xs"
                       >
                         <option value="user">User</option>
                         <option value="provider">Provider</option>

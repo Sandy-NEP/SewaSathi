@@ -1,4 +1,3 @@
-import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 // Universal & Customer Pages
@@ -40,7 +39,7 @@ import { ProtectedRoute, AdminRoute, ProviderRoute } from '../components/auth/Pr
 export const AppRoutes = () => {
   return (
     <Routes>
-      {/* Universal Public Routes */}
+      {/* Public Routes */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
       <Route path="/privacy-policy" element={<PlatformRules />} />
@@ -49,107 +48,27 @@ export const AppRoutes = () => {
       <Route path="/find-service" element={<FindService />} />
       <Route path="/providers/:id" element={<ServiceDetails />} />
 
-      {/* Customer & Protected Routes */}
-      <Route
-        path="/bookings/:id"
-        element={
-          <ProtectedRoute>
-            <BookingDetails />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/my-bookings"
-        element={
-          <ProtectedRoute>
-            <MyBookings />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/my-reviews"
-        element={
-          <ProtectedRoute>
-            <MyReviews />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/become-provider"
-        element={
-          <ProtectedRoute>
-            <BecomeProvider />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/verification-status"
-        element={
-          <ProtectedRoute>
-            <VerificationStatus />
-          </ProtectedRoute>
-        }
-      />
+      {/* Authenticated Customer Routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/bookings/:id" element={<BookingDetails />} />
+        <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/my-reviews" element={<MyReviews />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/become-provider" element={<BecomeProvider />} />
+        <Route path="/verification-status" element={<VerificationStatus />} />
+      </Route>
 
-      {/* Provider Pages */}
-      <Route
-        path="/provider-dashboard"
-        element={
-          <ProviderRoute>
-            <ProviderDashboard />
-          </ProviderRoute>
-        }
-      />
-      <Route
-        path="/manage-services"
-        element={
-          <ProviderRoute>
-            <ManageServices />
-          </ProviderRoute>
-        }
-      />
-      <Route
-        path="/manage-availability"
-        element={
-          <ProviderRoute>
-            <ManageAvailability />
-          </ProviderRoute>
-        }
-      />
-      <Route
-        path="/manage-service-area"
-        element={
-          <ProviderRoute>
-            <ManageServiceArea />
-          </ProviderRoute>
-        }
-      />
-      <Route
-        path="/provider-bookings"
-        element={
-          <ProviderRoute>
-            <ProviderBookings />
-          </ProviderRoute>
-        }
-      />
+      {/* Approved Provider Routes */}
+      <Route element={<ProviderRoute />}>
+        <Route path="/provider-dashboard" element={<ProviderDashboard />} />
+        <Route path="/manage-services" element={<ManageServices />} />
+        <Route path="/manage-availability" element={<ManageAvailability />} />
+        <Route path="/manage-service-area" element={<ManageServiceArea />} />
+        <Route path="/provider-bookings" element={<ProviderBookings />} />
+      </Route>
 
       {/* Admin Control Center (Nested Layout) */}
-      <Route
-        path="/admin"
-        element={
-          <AdminRoute>
-            <AdminLayout />
-          </AdminRoute>
-        }
-      >
+      <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
         <Route index element={<AdminDashboard />} />
         <Route path="verification" element={<AdminVerification />} />
         <Route path="providers" element={<AdminProviders />} />

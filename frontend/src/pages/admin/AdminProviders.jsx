@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   useGetAdminProvidersQuery,
   useSuspendProviderMutation,
@@ -9,8 +9,8 @@ import { Button } from '../../components/common/Button.jsx';
 import { Rating } from '../../components/common/Rating.jsx';
 import { Loader } from '../../components/common/Loader.jsx';
 import { Pagination } from '../../components/common/Pagination.jsx';
-import { formatDate } from '../../utils/formatters.js';
-import { Briefcase, ShieldAlert, CheckCircle, Search } from 'lucide-react';
+
+import { Search } from 'lucide-react';
 
 export const AdminProviders = () => {
   const [statusFilter, setStatusFilter] = useState('');
@@ -59,7 +59,7 @@ export const AdminProviders = () => {
       </div>
 
       {/* Filters Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -70,7 +70,7 @@ export const AdminProviders = () => {
               setPage(1);
             }}
             placeholder="Search provider by name..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
 
@@ -82,7 +82,7 @@ export const AdminProviders = () => {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none"
+            className="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-hidden"
           >
             <option value="">All Statuses</option>
             <option value="approved">Approved</option>
@@ -99,7 +99,7 @@ export const AdminProviders = () => {
           <Loader size="md" message="Loading providers..." />
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">

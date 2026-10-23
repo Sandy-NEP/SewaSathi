@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   useGetVerificationStatusQuery,
@@ -12,17 +12,7 @@ import { Loader } from '../components/common/Loader.jsx';
 import { ErrorMessage } from '../components/common/ErrorMessage.jsx';
 import { DOCUMENT_TYPES } from '../utils/constants.js';
 import { formatDate } from '../utils/formatters.js';
-import {
-  ShieldCheck,
-  Clock,
-  AlertCircle,
-  FileText,
-  Upload,
-  CheckCircle,
-  ArrowRight,
-  Briefcase,
-  Layers,
-} from 'lucide-react';
+import { Clock, AlertCircle, FileText, Upload, CheckCircle, Briefcase } from 'lucide-react';
 
 export const VerificationStatus = () => {
   const { data, isLoading, error, refetch } = useGetVerificationStatusQuery();
@@ -139,7 +129,7 @@ export const VerificationStatus = () => {
         {/* State Banners */}
         {status === 'pending' && (
           <div className="p-5 rounded-2xl bg-amber-50 border border-amber-100 flex items-start gap-3 text-amber-900">
-            <Clock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <h4 className="font-bold text-sm">Under Review by SewaSathi Moderation Team</h4>
               <p className="text-amber-800 leading-relaxed">
@@ -151,7 +141,7 @@ export const VerificationStatus = () => {
 
         {status === 'approved' && (
           <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-start gap-3 text-emerald-900">
-            <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <h4 className="font-bold text-sm">Congratulations! Your Provider Account is Active</h4>
               <p className="text-emerald-800 leading-relaxed">
@@ -163,7 +153,7 @@ export const VerificationStatus = () => {
 
         {status === 'rejected' && (
           <div className="p-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-3 text-rose-900">
-            <AlertCircle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div className="text-xs space-y-1">
               <h4 className="font-bold text-sm">Application Needs Attention</h4>
               <p className="text-rose-800 leading-relaxed">
@@ -239,7 +229,7 @@ export const VerificationStatus = () => {
             <select
               value={docType}
               onChange={(e) => setDocType(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-white"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-white"
             >
               {DOCUMENT_TYPES.map((dt) => (
                 <option key={dt.value} value={dt.value}>
@@ -258,7 +248,7 @@ export const VerificationStatus = () => {
               value={docName}
               onChange={(e) => setDocName(e.target.value)}
               placeholder="e.g. Vocational Training Certificate 2024"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 

@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useGetAdminBookingsQuery } from '../../redux/api/adminApi.js';
 import { Badge } from '../../components/common/Badge.jsx';
 import { Loader } from '../../components/common/Loader.jsx';
 import { Pagination } from '../../components/common/Pagination.jsx';
 import { formatCurrency, formatDate, formatTime, formatDateTime } from '../../utils/formatters.js';
-import { Calendar } from 'lucide-react';
+
 
 export const AdminBookings = () => {
   const [statusFilter, setStatusFilter] = useState('');
@@ -52,7 +52,7 @@ export const AdminBookings = () => {
           <Loader size="md" message="Loading booking records..." />
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-slate-600">
               <thead className="bg-slate-50 border-b border-slate-100 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">

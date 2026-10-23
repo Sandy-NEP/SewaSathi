@@ -1,4 +1,5 @@
 import { ProviderModel } from '../models/providerModel.js';
+import { httpError } from '../utils/response.js';
 import { ProviderServiceModel } from '../models/providerServiceModel.js';
 import { ServiceCategoryModel } from '../models/serviceCategoryModel.js';
 import { ServiceAreaModel } from '../models/serviceAreaModel.js';
@@ -15,14 +16,10 @@ export const ProviderService = {
     const existing = await ProviderModel.findByUserId(userId);
     if (existing) {
       if (existing.verification_status === PROVIDER_STATUS.PENDING) {
-        const err = new Error('You already have a pending provider application under review.');
-        err.statusCode = 400;
-        throw err;
+        throw httpError('You already have a pending provider application under review.', 400);
       }
       if (existing.verification_status === PROVIDER_STATUS.APPROVED) {
-        const err = new Error('You are already an approved service provider.');
-        err.statusCode = 400;
-        throw err;
+        throw httpError('You are already an approved service provider.', 400);
       }
     }
 
@@ -136,9 +133,7 @@ export const ProviderService = {
   updateMyProfile: async (userId, updateData) => {
     const provider = await ProviderModel.findByUserId(userId);
     if (!provider) {
-      const err = new Error('Provider profile not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider profile not found.', 404);
     }
 
     const allowed = ['bio', 'experience_years'];
@@ -155,9 +150,7 @@ export const ProviderService = {
   getPublicProfile: async (providerId) => {
     const provider = await ProviderModel.findById(providerId);
     if (!provider) {
-      const err = new Error('Provider not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider not found.', 404);
     }
 
     // Fetch active services, service areas, availability schedule, and recent reviews
@@ -183,9 +176,7 @@ export const ProviderService = {
   getProviderStats: async (providerId) => {
     const provider = await ProviderModel.findById(providerId);
     if (!provider) {
-      const err = new Error('Provider not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Provider not found.', 404);
     }
 
     // Get booking breakdown

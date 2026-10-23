@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   useGetBookingByIdQuery,
   useUpdateBookingStatusMutation,
@@ -10,32 +10,13 @@ import { StatusTimeline } from '../components/common/StatusTimeline.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Button } from '../components/common/Button.jsx';
 import { Modal } from '../components/common/Modal.jsx';
-import { ConfirmDialog } from '../components/common/ConfirmDialog.jsx';
+
 import { ReviewForm } from '../components/customer/ReviewForm.jsx';
 import { Loader } from '../components/common/Loader.jsx';
 import { ErrorMessage } from '../components/common/ErrorMessage.jsx';
 import { Rating } from '../components/common/Rating.jsx';
 import { formatCurrency, formatDate, formatTime, formatDateTime } from '../utils/formatters.js';
-import {
-  Calendar,
-  Clock,
-  MapPin,
-  Phone,
-  PhoneCall,
-  Mail,
-  User,
-  CheckCircle,
-  X,
-  Play,
-  CheckCircle2,
-  DollarSign,
-  Image as ImageIcon,
-  Star,
-  ArrowLeft,
-  AlertTriangle,
-  Copy,
-  Check,
-} from 'lucide-react';
+import { Calendar, Clock, MapPin, PhoneCall, Mail, CheckCircle, X, Play, CheckCircle2, Image as ImageIcon, Star, ArrowLeft, AlertTriangle, Copy, Check } from 'lucide-react';
 
 export const BookingDetails = () => {
   const { id } = useParams();
@@ -219,7 +200,7 @@ export const BookingDetails = () => {
                 Service Location & Building
               </span>
               <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-700">
-                <MapPin className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold text-slate-900 text-sm">{service_address}</div>
                   {building_number && (
@@ -287,7 +268,7 @@ export const BookingDetails = () => {
           {/* Right Column: People & Financials */}
           <div className="space-y-6">
             {/* Person Card: Provider info if Customer, or Customer info if Provider */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 shadow-sm space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border border-slate-100 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
                   {isCustomer ? 'Assigned Provider' : 'Client Information'}
@@ -299,7 +280,7 @@ export const BookingDetails = () => {
               </div>
 
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-md shadow-indigo-100 flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-md shadow-indigo-100 shrink-0">
                   {(isCustomer ? provider_name : customer_name)?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -314,7 +295,7 @@ export const BookingDetails = () => {
 
               {/* Noticeable, High-Impact Phone Call Box */}
               {(isCustomer ? provider_phone : customer_phone) ? (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50/80 via-slate-50 to-emerald-50/60 border border-indigo-100/90 shadow-2xs space-y-2.5">
+                <div className="p-3.5 rounded-2xl bg-linear-to-br from-indigo-50/80 via-slate-50 to-emerald-50/60 border border-indigo-100/90 shadow-2xs space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
                       <PhoneCall className="w-3.5 h-3.5 text-indigo-600" />
@@ -344,7 +325,7 @@ export const BookingDetails = () => {
                     </span>
                     <a
                       href={`tel:${isCustomer ? provider_phone : customer_phone}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-sm shadow-emerald-200 transition-all hover:scale-[1.02] active:scale-[0.98] flex-shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-bold shadow-xs shadow-emerald-200 transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       Call Now
@@ -361,12 +342,12 @@ export const BookingDetails = () => {
               {(isCustomer ? provider_email : customer_email) && (
                 <div className="flex items-center justify-between pt-1 text-xs text-slate-500">
                   <div className="flex items-center gap-2 truncate">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                    <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span className="truncate">{isCustomer ? provider_email : customer_email}</span>
                   </div>
                   <a
                     href={`mailto:${isCustomer ? provider_email : customer_email}`}
-                    className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline flex-shrink-0 ml-2"
+                    className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline shrink-0 ml-2"
                   >
                     Email
                   </a>
@@ -522,7 +503,7 @@ export const BookingDetails = () => {
               value={finalPriceInput}
               onChange={(e) => setFinalPriceInput(e.target.value)}
               placeholder="e.g. 600"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               required
             />
           </div>
@@ -536,7 +517,7 @@ export const BookingDetails = () => {
               value={providerNoteInput}
               onChange={(e) => setProviderNoteInput(e.target.value)}
               placeholder="e.g. Fixed leakage and replaced rubber seal."
-              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
@@ -570,7 +551,7 @@ export const BookingDetails = () => {
       >
         <form onSubmit={handleCancelSubmit} className="space-y-4">
           <div className="p-3 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-2.5 text-rose-700 text-xs">
-            <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>Are you sure you want to cancel this booking?</span>
           </div>
 
@@ -583,7 +564,7 @@ export const BookingDetails = () => {
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Please provide a brief reason for cancelling."
-              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               required
             />
           </div>

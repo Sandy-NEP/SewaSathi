@@ -37,6 +37,15 @@ export const DOCUMENT_TYPES = {
   OTHER: 'other',
 };
 
+export const DOCUMENT_LABELS = {
+  nid_front: 'Citizenship / National ID (Front)',
+  nid_back: 'Citizenship / National ID (Back)',
+  service_certificate: 'Professional / Trade Certificate',
+  experience_certificate: 'Experience Certificate',
+};
+
+export const documentLabel = (type) => DOCUMENT_LABELS[type] || type?.replace(/_/g, ' ');
+
 export const NOTIFICATION_TYPES = {
   BOOKING_REQUEST: 'booking_request',
   BOOKING_ACCEPTED: 'booking_accepted',

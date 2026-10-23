@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { useGetMyProviderProfileQuery } from '../redux/api/providerApi.js';
 import { useGetProviderBookingsQuery, useUpdateBookingStatusMutation } from '../redux/api/bookingApi.js';
@@ -7,19 +6,8 @@ import { Button } from '../components/common/Button.jsx';
 import { Rating } from '../components/common/Rating.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { Loader } from '../components/common/Loader.jsx';
-import { formatCurrency } from '../utils/formatters.js';
-import {
-  Briefcase,
-  Star,
-  CheckCircle,
-  Clock,
-  Calendar,
-  Layers,
-  MapPin,
-  ArrowRight,
-  TrendingUp,
-  Settings,
-} from 'lucide-react';
+
+import { Briefcase, Star, CheckCircle, Calendar, Layers, ArrowRight } from 'lucide-react';
 
 export const ProviderDashboard = () => {
   const { data: profileData, isLoading: isProfileLoading } = useGetMyProviderProfileQuery();
@@ -58,7 +46,7 @@ export const ProviderDashboard = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-linear-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-10 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-indigo-400 uppercase tracking-widest">
@@ -91,7 +79,7 @@ export const ProviderDashboard = () => {
       {/* 4 Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Completed Jobs */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-2">
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-2">
           <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
             <CheckCircle className="w-5 h-5" />
           </div>
@@ -100,7 +88,7 @@ export const ProviderDashboard = () => {
         </div>
 
         {/* Rating */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-2">
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-2">
           <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
             <Star className="w-5 h-5" />
           </div>
@@ -112,7 +100,7 @@ export const ProviderDashboard = () => {
         </div>
 
         {/* Active Services */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-2">
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-2">
           <div className="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
             <Layers className="w-5 h-5" />
           </div>
@@ -121,7 +109,7 @@ export const ProviderDashboard = () => {
         </div>
 
         {/* Status */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-2">
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-2">
           <div className="w-10 h-10 rounded-2xl bg-slate-50 text-slate-700 flex items-center justify-center">
             <Briefcase className="w-5 h-5" />
           </div>
@@ -136,7 +124,7 @@ export const ProviderDashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Link
           to="/manage-services"
-          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all flex items-center justify-between group"
+          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all flex items-center justify-between group"
         >
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
@@ -149,7 +137,7 @@ export const ProviderDashboard = () => {
 
         <Link
           to="/manage-availability"
-          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all flex items-center justify-between group"
+          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all flex items-center justify-between group"
         >
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
@@ -162,7 +150,7 @@ export const ProviderDashboard = () => {
 
         <Link
           to="/manage-service-area"
-          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-card transition-all flex items-center justify-between group"
+          className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-card transition-all flex items-center justify-between group"
         >
           <div className="space-y-1">
             <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
@@ -175,7 +163,7 @@ export const ProviderDashboard = () => {
       </div>
 
       {/* Recent Booking Requests */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Recent Service Bookings</h2>

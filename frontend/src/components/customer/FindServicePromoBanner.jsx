@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles,
@@ -135,8 +135,8 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
               }`}
             />
             {/* Multi-layer dark gradient overlays for high text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/40" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-black/30" />
+            <div className="absolute inset-0 bg-linear-to-r from-slate-950/95 via-slate-950/80 to-slate-950/40" />
+            <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-transparent to-black/30" />
             <div className="absolute inset-0 bg-indigo-950/20 backdrop-blur-[0.5px]" />
           </div>
         );
@@ -159,7 +159,7 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
             {/* Top Tag & Slide Counter */}
             <div className="flex items-center justify-between">
               <div
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold border ${slide.badgeColor} backdrop-blur-md shadow-sm`}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold border ${slide.badgeColor} backdrop-blur-md shadow-xs`}
               >
                 <BadgeIcon className="w-3.5 h-3.5" />
                 <span>{slide.badge}</span>
@@ -175,7 +175,7 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight drop-shadow-md">
                 {slide.title}
               </h2>
-              <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed drop-shadow-sm font-medium line-clamp-2 sm:line-clamp-none">
+              <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed drop-shadow-xs font-medium line-clamp-2 sm:line-clamp-none">
                 {slide.description}
               </p>
 
@@ -184,7 +184,7 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
                 {slide.stats.map((st, idx) => (
                   <div
                     key={idx}
-                    className="bg-slate-900/70 border border-white/15 p-2.5 rounded-2xl backdrop-blur-md shadow-sm"
+                    className="bg-slate-900/70 border border-white/15 p-2.5 rounded-2xl backdrop-blur-md shadow-xs"
                   >
                     <span className="text-[10px] text-slate-400 uppercase font-bold block">
                       {st.label}
@@ -252,7 +252,7 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
           <button
             type="button"
             onClick={prevSlide}
-            className="p-2 rounded-xl bg-black/40 hover:bg-black/70 border border-white/10 text-white backdrop-blur-md transition-all focus:outline-none hover:scale-105 active:scale-95"
+            className="p-2 rounded-xl bg-black/40 hover:bg-black/70 border border-white/10 text-white backdrop-blur-md transition-all focus:outline-hidden hover:scale-105 active:scale-95"
             aria-label="Previous Slide"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -260,7 +260,7 @@ export const FindServicePromoBanner = ({ onExploreClick }) => {
           <button
             type="button"
             onClick={nextSlide}
-            className="p-2 rounded-xl bg-black/40 hover:bg-black/70 border border-white/10 text-white backdrop-blur-md transition-all focus:outline-none hover:scale-105 active:scale-95"
+            className="p-2 rounded-xl bg-black/40 hover:bg-black/70 border border-white/10 text-white backdrop-blur-md transition-all focus:outline-hidden hover:scale-105 active:scale-95"
             aria-label="Next Slide"
           >
             <ChevronRight className="w-4 h-4" />

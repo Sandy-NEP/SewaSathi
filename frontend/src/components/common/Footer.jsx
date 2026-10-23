@@ -1,8 +1,35 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Heart, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth.js';
 import { Logo } from './Logo.jsx';
+
+const SERVICE_GROUPS = [
+  {
+    title: 'Popular Services',
+    items: [
+      ['plumber', 'Plumbing Services'],
+      ['electrician', 'Electrician & Wiring'],
+      ['carpenter', 'Carpenter & Woodwork'],
+      ['computer-technician', 'Computer & IT Repair'],
+      ['ac-repairer', 'AC Installation & Repair'],
+    ],
+  },
+  {
+    title: 'Home Services',
+    items: [
+      ['cleaner', 'House Cleaning'],
+      ['painter', 'Wall Painting'],
+      ['mechanic', 'Vehicle Mechanics'],
+      ['photographer', 'Photography'],
+      ['tutor', 'Home Tuition'],
+    ],
+  },
+];
+
+const COMPANY_LINKS = [
+  { to: '/about', label: 'About SewaSathi', icon: Sparkles, color: 'text-indigo-400' },
+  { to: '/privacy-policy', label: 'Privacy & Rules', icon: ShieldCheck, color: 'text-emerald-400' },
+];
 
 export const Footer = () => {
   const { user, isApprovedProvider, isProvider } = useAuth();
@@ -28,73 +55,22 @@ export const Footer = () => {
             </div>
           </div>
 
-          {/* Categories Col */}
-          <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
-              Popular Services
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/find-service?category=plumber" className="hover:text-white transition-colors">
-                  Plumbing Services
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=electrician" className="hover:text-white transition-colors">
-                  Electrician & Wiring
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=carpenter" className="hover:text-white transition-colors">
-                  Carpenter & Woodwork
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=computer-technician" className="hover:text-white transition-colors">
-                  Computer & IT Repair
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=ac-repairer" className="hover:text-white transition-colors">
-                  AC Installation & Repair
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* More Categories Col */}
-          <div>
-            <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
-              Home Services
-            </h4>
-            <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/find-service?category=cleaner" className="hover:text-white transition-colors">
-                  House Cleaning
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=painter" className="hover:text-white transition-colors">
-                  Wall Painting
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=mechanic" className="hover:text-white transition-colors">
-                  Vehicle Mechanics
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=photographer" className="hover:text-white transition-colors">
-                  Photography
-                </Link>
-              </li>
-              <li>
-                <Link to="/find-service?category=tutor" className="hover:text-white transition-colors">
-                  Home Tuition
-                </Link>
-              </li>
-            </ul>
-          </div>
+          {SERVICE_GROUPS.map((group) => (
+            <div key={group.title}>
+              <h4 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
+                {group.title}
+              </h4>
+              <ul className="space-y-2.5 text-sm">
+                {group.items.map(([slug, label]) => (
+                  <li key={slug}>
+                    <Link to={`/find-service?category=${slug}`} className="hover:text-white transition-colors">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
           {/* Company & Legal Col */}
           <div>
@@ -102,16 +78,13 @@ export const Footer = () => {
               Company & Legal
             </h4>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/about" className="hover:text-white transition-colors flex items-center gap-1.5 text-slate-300">
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> About SewaSathi
-                </Link>
-              </li>
-              <li>
-                <Link to="/privacy-policy" className="hover:text-white transition-colors flex items-center gap-1.5 text-slate-300">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Privacy & Rules
-                </Link>
-              </li>
+              {COMPANY_LINKS.map(({ to, label, icon: Icon, color }) => (
+                <li key={to}>
+                  <Link to={to} className="hover:text-white transition-colors flex items-center gap-1.5 text-slate-300">
+                    <Icon className={`w-3.5 h-3.5 ${color}`} /> {label}
+                  </Link>
+                </li>
+              ))}
               {!isUserProvider ? (
                 <>
                   <li>

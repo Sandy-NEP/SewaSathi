@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGetCategoriesQuery } from '../redux/api/serviceApi.js';
 import { useApplyProviderMutation } from '../redux/api/providerApi.js';
@@ -6,28 +6,7 @@ import { useAuth } from '../hooks/useAuth.js';
 import { Button } from '../components/common/Button.jsx';
 import { ImageUploader } from '../components/common/ImageUploader.jsx';
 import { Loader } from '../components/common/Loader.jsx';
-import {
-  Wrench,
-  Zap,
-  Hammer,
-  Laptop,
-  Fan,
-  Smartphone,
-  Paintbrush,
-  Camera,
-  GraduationCap,
-  Sparkles,
-  Car,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  Briefcase,
-  MapPin,
-  Award,
-  ArrowRight,
-  ArrowLeft,
-  FileCheck,
-} from 'lucide-react';
+import { Wrench, Zap, Hammer, Laptop, Fan, Smartphone, Paintbrush, Camera, GraduationCap, Sparkles, Car, ShieldCheck, CheckCircle2, AlertCircle, Briefcase, MapPin, Award, ArrowRight, ArrowLeft } from 'lucide-react';
 
 const CATEGORY_ICONS = {
   plumber: Wrench,
@@ -189,7 +168,7 @@ export const BecomeProvider = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl space-y-4">
+      <div className="bg-linear-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl space-y-4">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold border border-indigo-400/30">
           <Briefcase className="w-3.5 h-3.5" />
           <span>Professional Onboarding</span>
@@ -213,7 +192,7 @@ export const BecomeProvider = () => {
           </div>
           <div className="w-full h-2 bg-indigo-950/60 rounded-full overflow-hidden p-0.5 border border-indigo-700/40">
             <div
-              className="h-full bg-gradient-to-r from-indigo-400 to-indigo-200 rounded-full transition-all duration-300 ease-out"
+              className="h-full bg-linear-to-r from-indigo-400 to-indigo-200 rounded-full transition-all duration-300 ease-out"
               style={{ width: step === 1 ? '50%' : '100%' }}
             />
           </div>
@@ -222,13 +201,13 @@ export const BecomeProvider = () => {
 
       {errorMsg && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-2.5 text-rose-700 text-xs font-medium animate-fadeIn">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Main Form Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm">
+      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xs">
         {step === 1 ? (
           /* ============================================================ */
           /* STEP 1: GENERAL INFORMATION & SERVICE AREA                   */
@@ -262,7 +241,7 @@ export const BecomeProvider = () => {
                         onClick={() => setFormData((prev) => ({ ...prev, category_id: cat.id }))}
                         className={`p-3.5 rounded-2xl border text-left transition-all relative flex flex-col justify-between group ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/20 text-indigo-950 shadow-sm'
+                            ? 'border-indigo-600 bg-indigo-50/70 ring-2 ring-indigo-500/20 text-indigo-950 shadow-xs'
                             : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/80 text-slate-700'
                         }`}
                       >
@@ -270,7 +249,7 @@ export const BecomeProvider = () => {
                           <div
                             className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
                               isSelected
-                                ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200'
+                                ? 'bg-indigo-600 text-white shadow-xs shadow-indigo-200'
                                 : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-100 group-hover:text-indigo-600'
                             }`}
                           >
@@ -299,7 +278,7 @@ export const BecomeProvider = () => {
                 max="50"
                 value={formData.experience_years}
                 onChange={(e) => setFormData((prev) => ({ ...prev, experience_years: e.target.value }))}
-                className="w-full sm:w-56 px-4 py-2.5 text-xs font-medium rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full sm:w-56 px-4 py-2.5 text-xs font-medium rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 required
               />
             </div>
@@ -314,7 +293,7 @@ export const BecomeProvider = () => {
                 value={formData.bio}
                 onChange={(e) => setFormData((prev) => ({ ...prev, bio: e.target.value }))}
                 placeholder="Describe your trade experience, specialized tools, background, and previous projects (minimum 20 characters)..."
-                className="w-full p-4 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full p-4 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 required
               />
               <p className="text-[11px] text-slate-400">
@@ -338,7 +317,7 @@ export const BecomeProvider = () => {
                   value={formData.service_area}
                   onChange={(e) => setFormData((prev) => ({ ...prev, service_area: e.target.value }))}
                   placeholder="e.g. Dang District (Tulsipur, Ghorahi, Lamahi) or Kathmandu Valley"
-                  className="w-full pl-10 pr-3.5 py-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                  className="w-full pl-10 pr-3.5 py-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                   required
                 />
               </div>

@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { httpError } from '../utils/response.js';
 import { getSupabaseAdmin } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { v4 as uuidv4 } from 'uuid';
@@ -66,9 +67,7 @@ async function compressImageBuffer(inputBuffer, mimetype) {
 export const UploadService = {
   uploadFile: async (file, bucketName = 'images', folder = '', customFileName = null) => {
     if (!file) {
-      const err = new Error('No file provided for upload.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('No file provided for upload.', 400);
     }
 
     const bucket = bucketName || env.STORAGE_BUCKETS.PROFILE_IMAGES || 'images';
@@ -76,9 +75,7 @@ export const UploadService = {
     // 1. Validate file size up to initial limit before compression
     const maxBytes = env.MAX_FILE_SIZE_MB * 1024 * 1024;
     if (file.size > maxBytes) {
-      const err = new Error(`File size exceeds maximum allowed limit of ${env.MAX_FILE_SIZE_MB}MB.`);
-      err.statusCode = 400;
-      throw err;
+      throw httpError(`File size exceeds maximum allowed limit of ${env.MAX_FILE_SIZE_MB}MB.`, 400);
     }
 
     // 2. Validate MIME type
@@ -86,9 +83,7 @@ export const UploadService = {
     const isDoc = env.ALLOWED_DOC_TYPES.includes(file.mimetype) || file.mimetype === 'application/pdf';
 
     if (!isImage && !isDoc) {
-      const err = new Error(`Invalid file type ${file.mimetype}. Allowed types: images (JPG, PNG, WebP) and PDF documents.`);
-      err.statusCode = 400;
-      throw err;
+      throw httpError(`Invalid file type ${file.mimetype}. Allowed types: images (JPG, PNG, WebP) and PDF documents.`, 400);
     }
 
     let uploadBuffer = file.buffer;
@@ -120,10 +115,20 @@ export const UploadService = {
     const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${bucket}/${filePath}`;
 
     // 7. Upload to Supabase Storage
+    const result = {
+      file_path: publicUrl,
+      public_url: publicUrl,
+      storage_path: `${bucket}/${filePath}`,
+      bucket,
+      filename: safeName,
+      mimetype: finalMimetype,
+      size: uploadBuffer.length,
+    };
+
     const supabase = getSupabaseAdmin();
     if (supabase) {
       try {
-        const { data, error } = await supabase.storage
+        const { error } = await supabase.storage
           .from(bucket)
           .upload(filePath, uploadBuffer, {
             contentType: finalMimetype,
@@ -134,31 +139,14 @@ export const UploadService = {
           console.error('Supabase storage upload error:', error);
           throw error;
         }
-
-        return {
-          file_path: publicUrl,
-          public_url: publicUrl,
-          storage_path: `${bucket}/${filePath}`,
-          bucket,
-          filename: safeName,
-          mimetype: finalMimetype,
-          size: uploadBuffer.length,
-        };
+        return result;
       } catch (storageErr) {
         console.warn('Supabase storage fallback note:', storageErr.message);
       }
     }
 
     // Fallback response with public URL structure
-    return {
-      file_path: publicUrl,
-      public_url: publicUrl,
-      storage_path: `${bucket}/${filePath}`,
-      bucket,
-      filename: safeName,
-      mimetype: finalMimetype,
-      size: uploadBuffer.length,
-    };
+    return result;
   },
 
   getSignedUrl: async (storagePath, expiresInSeconds = 3600) => {

@@ -1,4 +1,5 @@
 import { ReviewModel } from '../models/reviewModel.js';
+import { httpError } from '../utils/response.js';
 import { BookingModel } from '../models/bookingModel.js';
 import { ProviderModel } from '../models/providerModel.js';
 import { NotificationService } from './notificationService.js';
@@ -9,39 +10,29 @@ export const ReviewService = {
     // 1. Validate rating
     const numRating = parseInt(rating, 10);
     if (isNaN(numRating) || numRating < 1 || numRating > 5) {
-      const err = new Error('Rating must be an integer between 1 and 5.');
-      err.statusCode = 400;
-      throw err;
+      throw httpError('Rating must be an integer between 1 and 5.', 400);
     }
 
     // 2. Fetch booking
     const booking = await BookingModel.findById(booking_id);
     if (!booking) {
-      const err = new Error('Booking not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Booking not found.', 404);
     }
 
     // 3. Verify customer owns this booking
     if (booking.customer_id !== customerId) {
-      const err = new Error('You can only review bookings that you created.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('You can only review bookings that you created.', 403);
     }
 
     // 4. Verify booking is COMPLETED
     if (booking.status !== BOOKING_STATUS.COMPLETED) {
-      const err = new Error(`Reviews can only be submitted after a service has been completed (Current status: ${booking.status}).`);
-      err.statusCode = 400;
-      throw err;
+      throw httpError(`Reviews can only be submitted after a service has been completed (Current status: ${booking.status}).`, 400);
     }
 
     // 5. Verify no existing review
     const existing = await ReviewModel.findByBookingId(booking_id);
     if (existing) {
-      const err = new Error('A review has already been submitted for this booking.');
-      err.statusCode = 409;
-      throw err;
+      throw httpError('A review has already been submitted for this booking.', 409);
     }
 
     // 6. Create review
@@ -81,24 +72,18 @@ export const ReviewService = {
   updateReview: async (reviewId, customerId, { rating, comment }) => {
     const review = await ReviewModel.findById(reviewId);
     if (!review) {
-      const err = new Error('Review not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('Review not found.', 404);
     }
 
     if (review.customer_id !== customerId) {
-      const err = new Error('You do not have permission to update this review.');
-      err.statusCode = 403;
-      throw err;
+      throw httpError('You do not have permission to update this review.', 403);
     }
 
     const updateFields = {};
     if (rating !== undefined) {
       const numRating = parseInt(rating, 10);
       if (isNaN(numRating) || numRating < 1 || numRating > 5) {
-        const err = new Error('Rating must be an integer between 1 and 5.');
-        err.statusCode = 400;
-        throw err;
+        throw httpError('Rating must be an integer between 1 and 5.', 400);
       }
       updateFields.rating = numRating;
     }

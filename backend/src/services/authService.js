@@ -3,30 +3,29 @@ import { ProviderModel } from '../models/providerModel.js';
 import { hashPassword, comparePassword } from '../utils/password.js';
 import { generateToken } from '../utils/jwt.js';
 import { getSupabaseClient } from '../config/supabase.js';
+import { httpError } from '../utils/response.js';
+
+const publicUser = ({ password, password_hash, ...user }) => user;
+
+const session = () => ({
+  active: true,
+  duration: '24h',
+  expires_in_seconds: 86400,
+  expires_at: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+});
 
 export const AuthService = {
   register: async ({ full_name, email, password, phone = null, city = null, district = null, address = null, role = 'user' }) => {
     const normalizedEmail = (email || '').trim().toLowerCase();
 
-    // 1. Check if email already exists
-    const existingUser = await UserModel.findByEmail(normalizedEmail);
-    if (existingUser) {
-      const err = new Error('An account with this email address already exists.');
-      err.statusCode = 409;
-      throw err;
+    if (await UserModel.findByEmail(normalizedEmail)) {
+      throw httpError('An account with this email address already exists.', 409);
+    }
+    if (phone && await UserModel.findByPhone(phone.trim())) {
+      throw httpError('An account with this phone number already exists.', 409);
     }
 
-    // 2. Check if phone already exists
-    if (phone) {
-      const existingPhone = await UserModel.findByPhone(phone.trim());
-      if (existingPhone) {
-        const err = new Error('An account with this phone number already exists.');
-        err.statusCode = 409;
-        throw err;
-      }
-    }
-
-    // 3. Optional Supabase Auth sync if configured
+    // Optional Supabase Auth sync if configured
     let auth_user_id = null;
     const supabase = getSupabaseClient();
     if (supabase) {
@@ -36,110 +35,65 @@ export const AuthService = {
           password,
           options: { data: { full_name, phone } },
         });
-        if (supaUser && supaUser.user) {
-          auth_user_id = supaUser.user.id;
-        }
-      } catch (supaErr) {
-        // Continue with standard application auth
+        auth_user_id = supaUser?.user?.id || null;
+      } catch {
+        // Continue with standard application auth.
       }
     }
 
-    // 4. Create user in database
     const user = await UserModel.create({
       full_name,
       email: normalizedEmail,
-      password,
+      password: await hashPassword(password),
       phone: phone ? phone.trim() : null,
       city,
       district,
       address,
-      role: ['admin', 'provider', 'user'].includes(role) ? role : 'user',
+      role: role === 'provider' ? 'provider' : 'user',
       auth_user_id,
     });
 
-    const token = generateToken({ id: user.id, email: user.email, role: user.role });
-    const { password: _p, password_hash: _ph, ...safeUser } = user;
-    const session_expires_at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
-
     return {
-      user: safeUser,
-      token,
+      user: publicUser(user),
+      token: generateToken({ id: user.id, email: user.email, role: user.role }),
       provider: null,
-      session: {
-        active: true,
-        duration: '24h',
-        expires_in_seconds: 86400,
-        expires_at: session_expires_at,
-      },
+      session: session(),
     };
   },
 
   login: async ({ email, password }) => {
-    const normalizedEmail = (email || '').trim().toLowerCase();
-    const user = await UserModel.findByEmail(normalizedEmail);
-    if (!user) {
-      const err = new Error('Invalid email or password.');
-      err.statusCode = 401;
-      throw err;
+    const user = await UserModel.findByEmail((email || '').trim().toLowerCase());
+    if (!user) throw httpError('Invalid email or password.', 401);
+
+    const storedPassword = user.password ?? user.password_hash;
+    if (!await comparePassword(password, storedPassword)) {
+      throw httpError('Invalid email or password.', 401);
     }
-
-
-    const storedPassword = user.password !== undefined ? user.password : user.password_hash;
-    const isMatch = await comparePassword(password, storedPassword);
-    if (!isMatch) {
-      const err = new Error('Invalid email or password.');
-      err.statusCode = 401;
-      throw err;
-    }
-
-    const provider = await ProviderModel.findByUserId(user.id);
-    const token = generateToken({ id: user.id, email: user.email, role: user.role });
-    const { password: _p, password_hash: _ph, ...safeUser } = user;
-    const session_expires_at = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
 
     return {
-      user: safeUser,
-      token,
-      provider,
-      session: {
-        active: true,
-        duration: '24h',
-        expires_in_seconds: 86400,
-        expires_at: session_expires_at,
-      },
+      user: publicUser(user),
+      token: generateToken({ id: user.id, email: user.email, role: user.role }),
+      provider: await ProviderModel.findByUserId(user.id),
+      session: session(),
     };
   },
 
   getMe: async (userId) => {
     const user = await UserModel.findById(userId);
-    if (!user) {
-      const err = new Error('User not found.');
-      err.statusCode = 404;
-      throw err;
-    }
+    if (!user) throw httpError('User not found.', 404);
 
-    const provider = await ProviderModel.findByUserId(userId);
-    const { password: _p, password_hash: _ph, ...safeUser } = user;
-    return { user: safeUser, provider };
+    return { user: publicUser(user), provider: await ProviderModel.findByUserId(userId) };
   },
 
   updatePassword: async (userId, { current_password, new_password }) => {
     const user = await UserModel.findById(userId);
-    if (!user) {
-      const err = new Error('User not found.');
-      err.statusCode = 404;
-      throw err;
+    if (!user) throw httpError('User not found.', 404);
+
+    if (!await comparePassword(current_password, user.password ?? user.password_hash)) {
+      throw httpError('Current password does not match.', 400);
     }
 
-    const storedPassword = user.password !== undefined ? user.password : user.password_hash;
-    const isMatch = await comparePassword(current_password, storedPassword);
-    if (!isMatch) {
-      const err = new Error('Current password does not match.');
-      err.statusCode = 400;
-      throw err;
-    }
-
-    await UserModel.update(userId, { password: new_password });
+    await UserModel.update(userId, { password: await hashPassword(new_password) });
     return { success: true };
   },
 };

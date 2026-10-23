@@ -1,19 +1,4 @@
-import React from 'react';
-import {
-  Wrench,
-  Zap,
-  Hammer,
-  Laptop,
-  Fan,
-  Smartphone,
-  Paintbrush,
-  Camera,
-  GraduationCap,
-  Sparkles,
-  Car,
-  CheckSquare,
-  Info,
-} from 'lucide-react';
+import { Wrench, Zap, Hammer, Laptop, Fan, Smartphone, Paintbrush, Camera, GraduationCap, Sparkles, Car, Info } from 'lucide-react';
 
 export const PROFESSION_METADATA = {
   plumber: {
@@ -114,7 +99,7 @@ export const ProfessionHelper = ({ slug, className }) => {
       </div>
 
       <div className="p-3 rounded-xl bg-white border border-indigo-100/80 flex items-start gap-2 text-xs text-indigo-900">
-        <Info className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" />
+        <Info className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed">
           <span className="font-bold">Pro Tip: </span>
           {meta.tips}

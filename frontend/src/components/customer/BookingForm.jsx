@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCreateBookingMutation, useCheckActiveBookingQuery } from '../../redux/api/bookingApi.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -106,7 +106,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
     <form onSubmit={handleSubmit} className="space-y-6">
       {isOwner && (
         <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-start gap-3 text-indigo-900 text-xs">
-          <User className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
+          <User className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <div className="font-bold">You cannot book your own provider profile</div>
             <p className="text-indigo-700">Please switch to your provider dashboard to manage your service offerings and appointments.</p>
@@ -117,7 +117,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
       {hasActiveBooking && (
         <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start justify-between gap-3 text-amber-900 text-xs">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
               <div className="font-bold">Active Booking Already in Progress</div>
               <p className="text-amber-800">
@@ -135,7 +135,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
 
       {formError && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-3 text-rose-700 text-xs">
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{formError}</span>
         </div>
       )}
@@ -163,7 +163,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
                     <div className="text-xs text-slate-500 line-clamp-1">{s.description}</div>
                   )}
                 </div>
-                <div className="text-right flex-shrink-0 ml-3">
+                <div className="text-right shrink-0 ml-3">
                   <span className="text-xs font-extrabold text-indigo-600">
                     {formatCurrency(s.starting_price)}
                   </span>
@@ -187,7 +187,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
           value={issueDescription}
           onChange={(e) => setIssueDescription(e.target.value)}
           placeholder="E.g., Kitchen sink pipe is leaking under the counter, need replacement gasket and seal inspection."
-          className="w-full p-3.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 leading-relaxed"
+          className="w-full p-3.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 leading-relaxed"
           required
         />
         <p className="text-[10px] text-slate-400">
@@ -222,7 +222,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
                 value={serviceAddress}
                 onChange={(e) => setServiceAddress(e.target.value)}
                 placeholder="street/toal"
-                className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
                 required
               />
             </div>
@@ -240,7 +240,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
                 value={buildingNumber}
                 onChange={(e) => setBuildingNumber(e.target.value)}
                 placeholder="House / Building No., Landmark"
-                className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="kothari"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
           </div>
 
@@ -270,7 +270,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
               value={district}
               onChange={(e) => setDistrict(e.target.value)}
               placeholder="dang"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
             />
           </div>
         </div>
@@ -300,7 +300,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
               min={new Date().toISOString().split('T')[0]}
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               required
             />
           </div>
@@ -316,7 +316,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
               type="time"
               value={scheduledStart}
               onChange={(e) => setScheduledStart(e.target.value)}
-              className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               required
             />
           </div>
@@ -333,7 +333,7 @@ export const BookingForm = ({ provider, defaultServiceId, onCancel, onSuccess })
           value={customerNote}
           onChange={(e) => setCustomerNote(e.target.value)}
           placeholder="E.g., Please call 15 minutes before arrival."
-          className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+          className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
         />
       </div>
 

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Upload, X, Image as ImageIcon, Loader2 } from 'lucide-react';
-import { cn } from '../../utils/helpers.js';
+import { useState } from 'react';
+import { Upload, X, Loader2 } from 'lucide-react';
+import { cn, getImageUrl } from '../../utils/helpers.js';
 
 export const ImageUploader = ({
   value = [], // Array of URLs or single URL string
@@ -90,10 +90,10 @@ export const ImageUploader = ({
           {images.map((img, idx) => (
             <div
               key={idx}
-              className="relative group aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm"
+              className="relative group aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shadow-xs"
             >
               <img
-                src={img.startsWith('http') || img.startsWith('/api') ? img : `${import.meta.env.VITE_API_URL || '/api'}/upload/view/${encodeURIComponent(img)}`}
+                src={getImageUrl(img)}
                 alt={`Upload ${idx + 1}`}
                 className="w-full h-full object-cover"
                 onError={(e) => {

@@ -1,12 +1,11 @@
 import { UserModel } from '../models/userModel.js';
+import { httpError } from '../utils/response.js';
 
 export const UserService = {
   getProfile: async (userId) => {
     const user = await UserModel.findById(userId);
     if (!user) {
-      const err = new Error('User not found.');
-      err.statusCode = 404;
-      throw err;
+      throw httpError('User not found.', 404);
     }
     const { password: _p, password_hash: _ph, ...safeUser } = user;
     return safeUser;
@@ -24,9 +23,7 @@ export const UserService = {
     if (filtered.phone) {
       const existingPhone = await UserModel.findByPhone(filtered.phone);
       if (existingPhone && existingPhone.id !== userId) {
-        const err = new Error('This phone number is already registered to another user.');
-        err.statusCode = 409;
-        throw err;
+        throw httpError('This phone number is already registered to another user.', 409);
       }
     }
 

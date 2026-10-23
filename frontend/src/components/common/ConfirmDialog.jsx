@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal } from './Modal.jsx';
 import { Button } from './Button.jsx';
 import { AlertTriangle } from 'lucide-react';

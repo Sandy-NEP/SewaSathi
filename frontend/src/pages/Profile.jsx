@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth.js';
 import { useUpdateUserProfileMutation } from '../redux/api/userApi.js';
 import { Button } from '../components/common/Button.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { ImageUploader } from '../components/common/ImageUploader.jsx';
-import { User, Mail, Phone, MapPin, Check, AlertCircle, ShieldCheck, Briefcase } from 'lucide-react';
+import { User, Mail, Check, AlertCircle } from 'lucide-react';
 
 export const Profile = () => {
   const { user } = useAuth();
@@ -64,7 +64,7 @@ export const Profile = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-8">
+      <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-xs space-y-8">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Avatar & Basic Role */}
           <div className="flex flex-col sm:flex-row items-center gap-6 pb-6 border-b border-slate-100">
@@ -125,7 +125,7 @@ export const Profile = () => {
                 name="full_name"
                 value={formData.full_name}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 required
               />
             </div>
@@ -139,7 +139,7 @@ export const Profile = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
@@ -153,7 +153,7 @@ export const Profile = () => {
                 value={formData.address}
                 onChange={handleChange}
                 placeholder="e.g. New Baneshwor, Ward 10"
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
@@ -167,7 +167,7 @@ export const Profile = () => {
                 value={formData.building_number}
                 onChange={handleChange}
                 placeholder="e.g. House #24, Near Apex College"
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
@@ -181,7 +181,7 @@ export const Profile = () => {
                 value={formData.city}
                 onChange={handleChange}
                 placeholder="e.g. Kathmandu"
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
 
@@ -195,7 +195,7 @@ export const Profile = () => {
                 value={formData.district}
                 onChange={handleChange}
                 placeholder="e.g. Kathmandu"
-                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
           </div>

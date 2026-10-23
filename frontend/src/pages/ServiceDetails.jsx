@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useGetProviderByIdQuery } from '../redux/api/providerApi.js';
 import { useCheckActiveBookingQuery } from '../redux/api/bookingApi.js';
@@ -12,23 +12,7 @@ import { Loader } from '../components/common/Loader.jsx';
 import { ErrorMessage } from '../components/common/ErrorMessage.jsx';
 import { formatCurrency, formatDate } from '../utils/formatters.js';
 import { DAYS_OF_WEEK } from '../utils/constants.js';
-import {
-  ShieldCheck,
-  MapPin,
-  Briefcase,
-  Calendar,
-  Clock,
-  CheckCircle,
-  Star,
-  DollarSign,
-  ArrowRight,
-  MessageSquare,
-  Sparkles,
-  Phone,
-  Mail,
-  User,
-  AlertCircle,
-} from 'lucide-react';
+import { ShieldCheck, MapPin, Briefcase, Calendar, Clock, CheckCircle, Sparkles, User } from 'lucide-react';
 
 export const ServiceDetails = () => {
   const { id } = useParams();
@@ -102,7 +86,7 @@ export const ServiceDetails = () => {
       {isOwner && (
         <div className="p-4 sm:p-5 rounded-3xl bg-indigo-50 border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold flex-shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold shrink-0">
               <User className="w-5 h-5" />
             </div>
             <div>
@@ -111,7 +95,7 @@ export const ServiceDetails = () => {
             </div>
           </div>
           <Link to="/provider-dashboard" className="w-full sm:w-auto">
-            <Button variant="primary" size="sm" className="w-full sm:w-auto font-bold shadow-sm">
+            <Button variant="primary" size="sm" className="w-full sm:w-auto font-bold shadow-xs">
               Go to Provider Dashboard
             </Button>
           </Link>
@@ -122,7 +106,7 @@ export const ServiceDetails = () => {
       {!isOwner && hasActiveBooking && (
         <div className="p-4 sm:p-5 rounded-3xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold flex-shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>
@@ -156,7 +140,7 @@ export const ServiceDetails = () => {
               {verification_status === 'approved' && (
                 <div
                   title="Verified Professional"
-                  className="absolute -bottom-1.5 -right-1.5 bg-emerald-500 text-white rounded-full p-1 ring-4 ring-white shadow-sm"
+                  className="absolute -bottom-1.5 -right-1.5 bg-emerald-500 text-white rounded-full p-1 ring-4 ring-white shadow-xs"
                 >
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -250,7 +234,7 @@ export const ServiceDetails = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-8">
           {/* Services Offered Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold text-slate-900">Services & Pricing</h2>
               <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
@@ -283,7 +267,7 @@ export const ServiceDetails = () => {
                       )}
                     </div>
 
-                    <div className="flex items-center gap-4 sm:flex-col sm:items-end flex-shrink-0 w-full sm:w-auto justify-between sm:justify-center border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200/60">
+                    <div className="flex items-center gap-4 sm:flex-col sm:items-end shrink-0 w-full sm:w-auto justify-between sm:justify-center border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-200/60">
                       <div className="text-left sm:text-right">
                         <span className="text-[10px] text-slate-400 font-bold uppercase block">
                           {service.pricing_type?.replace('_', ' ')}
@@ -325,7 +309,7 @@ export const ServiceDetails = () => {
           </div>
 
           {/* 3. REVIEWS & RATINGS */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">Customer Reviews</h2>
@@ -374,7 +358,7 @@ export const ServiceDetails = () => {
         {/* Sidebar Info: Availability & Service Areas */}
         <div className="space-y-6">
           {/* Weekly Availability */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+          <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-600" />
               <h3 className="text-base font-bold text-slate-900">Weekly Working Hours</h3>
@@ -403,7 +387,7 @@ export const ServiceDetails = () => {
           </div>
 
           {/* Service Area Coverage */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+          <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs space-y-4">
             <div className="flex items-center gap-2">
               <MapPin className="w-5 h-5 text-indigo-600" />
               <h3 className="text-base font-bold text-slate-900">Service Coverage Areas</h3>

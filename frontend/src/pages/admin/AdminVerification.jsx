@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   useGetPendingProvidersQuery,
   useApproveProviderMutation,
@@ -6,37 +6,26 @@ import {
 } from '../../redux/api/adminApi.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Modal } from '../../components/common/Modal.jsx';
+import { DocumentLightbox } from '../../components/common/DocumentLightbox.jsx';
 import { Loader } from '../../components/common/Loader.jsx';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { formatDate } from '../../utils/formatters.js';
+import { getImageUrl } from '../../utils/helpers.js';
 import {
   ShieldCheck,
   Check,
   X,
   FileText,
-  User,
   Mail,
   Phone,
   MapPin,
   Briefcase,
-  AlertCircle,
   Eye,
   ExternalLink,
   Calendar,
   Award,
   Clock,
-  Sparkles,
 } from 'lucide-react';
-
-const getImageUrl = (path) => {
-  if (!path) return '';
-  const apiBase = import.meta.env.VITE_API_URL || '/api';
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/api/')) {
-    return path;
-  }
-  return `${apiBase}/upload/view/${encodeURIComponent(path)}`;
-};
-
 
 export const AdminVerification = () => {
   const { data, isLoading, refetch } = useGetPendingProvidersQuery();
@@ -128,14 +117,14 @@ export const AdminVerification = () => {
             return (
               <div
                 key={p.id}
-                className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+                className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-md transition-shadow flex flex-col lg:flex-row lg:items-center justify-between gap-6"
               >
                 {/* Left: User Profile & Info */}
                 <div className="flex items-center gap-4">
                   {/* Profile Avatar */}
                   <div className="relative shrink-0 flex items-center justify-center">
                     <div
-                      className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-sm bg-indigo-50 shrink-0 flex items-center justify-center"
+                      className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-xs bg-indigo-50 shrink-0 flex items-center justify-center"
                       style={{ width: '48px', height: '48px', minWidth: '48px', minHeight: '48px' }}
                     >
                       {avatarUrl ? (
@@ -216,7 +205,7 @@ export const AdminVerification = () => {
                     variant="primary"
                     size="md"
                     onClick={() => handleOpenReview(p)}
-                    className="font-bold flex items-center gap-2 px-5 py-2.5 rounded-2xl shadow-sm hover:shadow-md transition-all"
+                    className="font-bold flex items-center gap-2 px-5 py-2.5 rounded-2xl shadow-xs hover:shadow-md transition-all"
                   >
                     <FileText className="w-4 h-4" />
                     Review Application
@@ -241,7 +230,7 @@ export const AdminVerification = () => {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-3.5">
                 <div
-                  className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-indigo-200 shadow-sm bg-indigo-50 shrink-0 flex items-center justify-center"
+                  className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-indigo-200 shadow-xs bg-indigo-50 shrink-0 flex items-center justify-center"
                   style={{ width: '56px', height: '56px', minWidth: '56px', minHeight: '56px' }}
                 >
                   {selectedProvider.profile_image_path ? (
@@ -416,7 +405,7 @@ export const AdminVerification = () => {
                   value={adminNote}
                   onChange={(e) => setAdminNote(e.target.value)}
                   placeholder="Optional review feedback for approved providers, or specific reason for rejection..."
-                  className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
 
@@ -461,33 +450,7 @@ export const AdminVerification = () => {
 
       {/* Lightbox for Document Inspection */}
       {previewImage && (
-        <Modal
-          isOpen={!!previewImage}
-          onClose={() => setPreviewImage(null)}
-          title="Document High-Resolution Inspector"
-          className="max-w-4xl"
-        >
-          <div className="space-y-3">
-            <div className="max-h-[75vh] flex items-center justify-center bg-slate-950 rounded-2xl overflow-hidden p-2">
-              <img
-                src={previewImage}
-                alt="Verification document full size"
-                className="max-h-[72vh] w-auto object-contain rounded-xl"
-              />
-            </div>
-            <div className="flex justify-between items-center text-xs text-slate-500 px-1">
-              <span>Full resolution document stored on Supabase</span>
-              <a
-                href={previewImage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"
-              >
-                Open in new tab <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </Modal>
+        <DocumentLightbox src={previewImage} onClose={() => setPreviewImage(null)} />
       )}
     </div>
   );

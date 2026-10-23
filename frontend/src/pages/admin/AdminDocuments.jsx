@@ -1,40 +1,25 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useGetAdminDocumentsQuery } from '../../redux/api/adminApi.js';
-import { Badge } from '../../components/common/Badge.jsx';
-import { Modal } from '../../components/common/Modal.jsx';
+import { DocumentLightbox } from '../../components/common/DocumentLightbox.jsx';
 import { Loader } from '../../components/common/Loader.jsx';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { formatDate } from '../../utils/formatters.js';
+import { getImageUrl } from '../../utils/helpers.js';
 import {
   Folder,
   FolderOpen,
-  FileText,
   Eye,
   ExternalLink,
   Search,
   CheckCircle2,
   Clock,
-  ShieldCheck,
-  User,
-  Mail,
   Phone,
   MapPin,
   ChevronDown,
   ChevronUp,
   Files,
-  SlidersHorizontal,
 } from 'lucide-react';
-
-const getImageUrl = (path) => {
-  if (!path) return '';
-  const apiBase = import.meta.env.VITE_API_URL || '/api';
-  if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('/api/')) {
-    return path;
-  }
-  return `${apiBase}/upload/view/${encodeURIComponent(path)}`;
-};
-
 
 export const AdminDocuments = () => {
   const [statusFilter, setStatusFilter] = useState('all');
@@ -178,7 +163,7 @@ export const AdminDocuments = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-3xl border border-slate-100 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Search Bar */}
         <div className="relative w-full md:w-96">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -187,7 +172,7 @@ export const AdminDocuments = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search folder by user name, email, or document..."
-            className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-slate-50/50"
+            className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 bg-slate-50/50"
           />
         </div>
 
@@ -275,7 +260,7 @@ export const AdminDocuments = () => {
             return (
               <div
                 key={folder.folderKey}
-                className="bg-white rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+                className="bg-white rounded-3xl border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow overflow-hidden"
               >
                 {/* Folder Header Banner (Click to toggle) */}
                 <div
@@ -287,7 +272,7 @@ export const AdminDocuments = () => {
                     {/* User Avatar - Strictly Controlled Size */}
                     <div className="relative shrink-0 flex items-center justify-center">
                       <div
-                        className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-sm bg-indigo-50 shrink-0 flex items-center justify-center"
+                        className="w-12 h-12 rounded-2xl overflow-hidden border-2 border-indigo-100 shadow-xs bg-indigo-50 shrink-0 flex items-center justify-center"
                         style={{ width: '48px', height: '48px', minWidth: '48px', minHeight: '48px' }}
                       >
                         {avatarUrl ? (
@@ -393,7 +378,7 @@ export const AdminDocuments = () => {
                         return (
                           <div
                             key={doc.id}
-                            className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs hover:shadow-sm transition-all space-y-3 flex flex-col justify-between"
+                            className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs hover:shadow-xs transition-all space-y-3 flex flex-col justify-between"
                           >
                             {/* Top info */}
                             <div className="space-y-2">
@@ -480,33 +465,13 @@ export const AdminDocuments = () => {
 
       {/* Lightbox Modal for Document Full-Resolution Inspection */}
       {previewImage && (
-        <Modal
-          isOpen={!!previewImage}
+        <DocumentLightbox
+          src={previewImage}
           onClose={() => setPreviewImage(null)}
           title="Document High-Resolution Inspection"
-          className="max-w-4xl"
-        >
-          <div className="space-y-3">
-            <div className="max-h-[75vh] flex items-center justify-center bg-slate-950 rounded-2xl overflow-hidden p-2">
-              <img
-                src={previewImage}
-                alt="Document full size"
-                className="max-h-[72vh] w-auto object-contain rounded-xl"
-              />
-            </div>
-            <div className="flex justify-between items-center text-xs text-slate-500 px-1">
-              <span>High-resolution document stored in Supabase</span>
-              <a
-                href={previewImage}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1"
-              >
-                Open original in new tab <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-        </Modal>
+          note="High-resolution document stored in Supabase"
+          linkText="Open original in new tab"
+        />
       )}
     </div>
   );

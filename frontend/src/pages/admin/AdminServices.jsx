@@ -1,8 +1,5 @@
-import React, { useState } from 'react';
-import {
-  useGetCategoriesQuery,
-  useCreateServiceMutation,
-} from '../../redux/api/serviceApi.js';
+import { useState } from 'react';
+import { useGetCategoriesQuery } from '../../redux/api/serviceApi.js';
 import { useManageCategoryMutation } from '../../redux/api/adminApi.js';
 import { Button } from '../../components/common/Button.jsx';
 import { Modal } from '../../components/common/Modal.jsx';
@@ -83,7 +80,7 @@ export const AdminServices = () => {
           {categories.map((c) => (
             <div
               key={c.id}
-              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4"
+              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -126,7 +123,7 @@ export const AdminServices = () => {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
               required
             />
           </div>
@@ -140,7 +137,7 @@ export const AdminServices = () => {
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="e.g. plumber, ac-repairer"
-              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
@@ -152,7 +149,7 @@ export const AdminServices = () => {
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full p-3 text-xs rounded-2xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 

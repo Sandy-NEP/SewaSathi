@@ -15,26 +15,37 @@ export const DEFAULT_CATEGORIES = [
   { id: 'c0000000-0000-0000-0000-000000000011', name: 'Mechanic', slug: 'mechanic', description: 'Two-wheeler and four-wheeler breakdown service, engine tuning, oil change, tyre puncture.', icon_name: 'Car', is_active: true },
 ];
 
+const findOne = async (column, value) => {
+  try {
+    const { data, error } = await getSupabase()
+      .from('service_categories')
+      .select('*')
+      .eq(column, value)
+      .single();
+
+    if (!error && data) return data;
+  } catch {
+    // Fall back to the bundled category list.
+  }
+  return DEFAULT_CATEGORIES.find((c) => c[column] === value) || null;
+};
+
 export const ServiceCategoryModel = {
   findAll: async ({ activeOnly = true } = {}) => {
     try {
       const supabase = getSupabase();
       let query = supabase.from('service_categories').select('*').order('name', { ascending: true });
 
-      if (activeOnly) {
-        query = query.eq('is_active', true);
-      }
+      if (activeOnly) query = query.eq('is_active', true);
 
       const { data, error } = await query;
-      if (!error && data && data.length > 0) {
-        return data;
-      }
-
-      // If database is empty or seeding is needed, try to seed
-      if (!error && data && data.length === 0) {
+      if (!error && data?.length > 0) return data;
+      if (!error && data?.length === 0) {
         try {
           await supabase.from('service_categories').insert(DEFAULT_CATEGORIES);
-        } catch (e) {}
+        } catch {
+          // Seeding is best-effort.
+        }
       }
     } catch (err) {
       console.warn('Supabase service_categories query fallback to standard categories:', err.message);
@@ -43,56 +54,24 @@ export const ServiceCategoryModel = {
     return activeOnly ? DEFAULT_CATEGORIES.filter((c) => c.is_active) : DEFAULT_CATEGORIES;
   },
 
-  findById: async (id) => {
-    try {
-      const supabase = getSupabase();
-      const { data, error } = await supabase
-        .from('service_categories')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (!error && data) return data;
-    } catch (err) {}
-
-    return DEFAULT_CATEGORIES.find((c) => c.id === id) || null;
-  },
-
-  findBySlug: async (slug) => {
-    try {
-      const supabase = getSupabase();
-      const { data, error } = await supabase
-        .from('service_categories')
-        .select('*')
-        .eq('slug', slug)
-        .single();
-
-      if (!error && data) return data;
-    } catch (err) {}
-
-    return DEFAULT_CATEGORIES.find((c) => c.slug === slug) || null;
-  },
+  findById: (id) => findOne('id', id),
+  findBySlug: (slug) => findOne('slug', slug),
 
   create: async (categoryData) => {
-    const supabase = getSupabase();
-    const id = uuidv4();
-    const now = new Date().toISOString();
     const { name, slug, description = null, icon_name = 'Wrench', icon_path = null, is_active = true } = categoryData;
 
-    const payload = {
-      id,
-      name,
-      slug,
-      description,
-      icon_name,
-      icon_path,
-      is_active,
-      created_at: now,
-    };
-
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('service_categories')
-      .insert(payload)
+      .insert({
+        id: uuidv4(),
+        name,
+        slug,
+        description,
+        icon_name,
+        icon_path,
+        is_active,
+        created_at: new Date().toISOString(),
+      })
       .select()
       .single();
 
@@ -103,8 +82,7 @@ export const ServiceCategoryModel = {
   },
 
   update: async (id, updateFields) => {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
+    const { data, error } = await getSupabase()
       .from('service_categories')
       .update(updateFields)
       .eq('id', id)

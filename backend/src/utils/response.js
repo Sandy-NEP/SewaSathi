@@ -2,6 +2,9 @@
  * Standard API response helper functions
  */
 
+export const httpError = (message, statusCode = 500) =>
+  Object.assign(new Error(message), { statusCode });
+
 export const sendSuccess = (res, data = {}, message = 'Success', statusCode = 200) => {
   return res.status(statusCode).json({
     success: true,

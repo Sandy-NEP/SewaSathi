@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn, getStatusBadgeColor } from '../../utils/helpers.js';
 
 export const Badge = ({ children, status, className, variant = 'default' }) => {
