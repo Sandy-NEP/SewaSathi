@@ -73,7 +73,7 @@ export const ServiceProviderCard = ({ provider }) => {
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="text-base font-bold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">
+              <h3 className="text-base font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-indigo-600 transition-colors">
                 {full_name}
               </h3>
               {isOwnProfile && (
@@ -91,7 +91,7 @@ export const ServiceProviderCard = ({ provider }) => {
             {/* Rating & reviews */}
             <div className="flex items-center gap-1.5 mt-0.5">
               <Rating value={average_rating} showValue size="sm" />
-              <span className="text-xs text-slate-400">({total_reviews} review{total_reviews === 1 ? '' : 's'})</span>
+              <span className="text-xs text-slate-400 whitespace-nowrap shrink-0">({total_reviews} review{total_reviews === 1 ? '' : 's'})</span>
             </div>
 
             {/* Location & Experience */}

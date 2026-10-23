@@ -1,3 +1,49 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="SewaSathi — Local Service Marketplace" width="100%" />
+</p>
+
+<h1 align="center">SewaSathi</h1>
+
+<p align="center">
+  <b>Book trusted local experts for any job.</b><br />
+  <sub>A full-stack local service marketplace where one account can hire and be hired.</sub>
+</p>
+
+<p align="center">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white" />
+  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
+  <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white" />
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white" />
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" />
+</p>
+
+## 📸 Demo
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/home.png" alt="SewaSathi home page" /><br />
+      <sub><b>Home</b> — discover categories and verified providers</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/find-service.png" alt="Provider search and filters" /><br />
+      <sub><b>Find Services</b> — search, filter, and sort providers</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/provider-profile.png" alt="Provider profile and booking" /><br />
+      <sub><b>Provider Profile</b> — reviews, services, and booking</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/screenshots/admin-dashboard.png" alt="Admin dashboard" /><br />
+      <sub><b>Admin Portal</b> — approvals, bookings, and platform insights</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 # Local Service Platform — Complete Project Specification
 
 ## 1. Project Overview
